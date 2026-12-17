@@ -11,6 +11,7 @@ import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
 import android.os.Process
+import android.os.SystemClock
 import android.provider.Settings
 import com.vihaan.tasklens.model.AppRow
 import com.vihaan.tasklens.model.Metric
@@ -36,6 +37,7 @@ class DeviceMonitor(private val context: Context) {
     /** Emits telemetry snapshots every second while collected, stopping when collection is cancelled. */
     fun observe(): Flow<TelemetryState> = flow {
         var previousCpu: CpuCounters? = null
+        var previousAppCpu: AppCpuSample? = null
         var cachedApps: List<AppRow>? = null
         var lastAppsFetchMillis = 0L
 
@@ -44,9 +46,11 @@ class DeviceMonitor(private val context: Context) {
             val shouldRefreshApps = cachedApps == null || (now - lastAppsFetchMillis) >= APPS_REFRESH_INTERVAL_MS
             val snapshotResult = readSnapshot(
                 previousCpu = previousCpu,
+                previousAppCpu = previousAppCpu,
                 cachedApps = if (shouldRefreshApps) null else cachedApps
             )
             previousCpu = snapshotResult.latestCpu
+            previousAppCpu = snapshotResult.latestAppCpu
             if (shouldRefreshApps) {
                 cachedApps = snapshotResult.state.apps
                 lastAppsFetchMillis = now
@@ -63,13 +67,17 @@ class DeviceMonitor(private val context: Context) {
         }
     }
 
+    private data class AppCpuSample(val cpuTimeMillis: Long, val elapsedMillis: Long)
+
     private data class SnapshotResult(
         val state: TelemetryState,
-        val latestCpu: CpuCounters?
+        val latestCpu: CpuCounters?,
+        val latestAppCpu: AppCpuSample?
     )
 
     private suspend fun readSnapshot(
         previousCpu: CpuCounters?,
+        previousAppCpu: AppCpuSample?,
         cachedApps: List<AppRow>?
     ): SnapshotResult = withContext(Dispatchers.IO) {
         val activityManager = context.getSystemService(ActivityManager::class.java)
@@ -82,8 +90,19 @@ class DeviceMonitor(private val context: Context) {
         val currentCpu = cpuText?.let(CpuStatParser::parseAggregate)
         val cpuUsage = if (currentCpu != null && previousCpu != null) {
             CpuStatParser.usagePercent(previousCpu, currentCpu)
-        } else {
-            null
+        } else null
+        val currentAppCpu = AppCpuSample(
+            cpuTimeMillis = Process.getElapsedCpuTime(),
+            elapsedMillis = SystemClock.elapsedRealtime()
+        )
+        val appCpuUsage = previousAppCpu?.let { previous ->
+            CpuStatParser.processUsagePercent(
+                previous.cpuTimeMillis,
+                currentAppCpu.cpuTimeMillis,
+                previous.elapsedMillis,
+                currentAppCpu.elapsedMillis,
+                Runtime.getRuntime().availableProcessors()
+            )
         }
 
         val battery = runCatching {
@@ -133,10 +152,12 @@ class DeviceMonitor(private val context: Context) {
         val usageGranted = hasUsageAccess()
         val usageTotal = if (usageGranted) queryUsageLast24Hours() else null
 
+        val cpuMetricLabel = if (currentCpu != null) "SYSTEM CPU" else "APP CPU"
         val cpuMetric: Metric<Float> = when {
-            cpuUsage != null -> Metric(cpuUsage, MetricStatus.AVAILABLE)
-            currentCpu == null -> Metric(null, MetricStatus.UNAVAILABLE, "Cannot read or parse /proc/stat on this firmware")
-            else -> Metric(null, MetricStatus.STALE, "Collecting baseline; wait for the next sample")
+            cpuUsage != null -> Metric(cpuUsage, MetricStatus.AVAILABLE, "System-wide usage · /proc/stat")
+            currentCpu != null -> Metric(null, MetricStatus.STALE, "Collecting system CPU baseline")
+            appCpuUsage != null -> Metric(appCpuUsage, MetricStatus.ESTIMATED, "This app only · system-wide CPU access is restricted")
+            else -> Metric(null, MetricStatus.STALE, "Collecting CPU baseline")
         }
 
         val processNote = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -150,7 +171,7 @@ class DeviceMonitor(private val context: Context) {
             "Manufacturer" to Build.MANUFACTURER,
             "Device" to Build.MODEL,
             "Build" to Build.DISPLAY,
-            "CPU source" to if (currentCpu != null) "Readable: /proc/stat" else "Unavailable: /proc/stat",
+            "CPU source" to if (currentCpu != null) "System-wide: /proc/stat" else "Fallback: this app process CPU time",
             "Process visibility" to processNote,
             "Usage access" to if (usageGranted) "Granted" else "Not granted",
             "Own process PID" to Process.myPid().toString()
@@ -159,6 +180,7 @@ class DeviceMonitor(private val context: Context) {
         val state = TelemetryState(
             isLoading = false,
             cpuPercent = cpuMetric,
+            cpuMetricLabel = cpuMetricLabel,
             totalRamBytes = memory.totalMem,
             availableRamBytes = memory.availMem,
             lowMemory = memory.lowMemory,
@@ -173,7 +195,7 @@ class DeviceMonitor(private val context: Context) {
             usageLast24hMillis = usageTotal,
             diagnostics = diagnostics
         )
-        SnapshotResult(state = state, latestCpu = currentCpu ?: previousCpu)
+        SnapshotResult(state = state, latestCpu = currentCpu ?: previousCpu, latestAppCpu = currentAppCpu)
     }
 
     private fun loadLaunchableApps(): List<AppRow> {
