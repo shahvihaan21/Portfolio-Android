@@ -9,6 +9,7 @@ data class AppRow(val name: String, val packageName: String, val systemApp: Bool
 data class TelemetryState(
     val isLoading: Boolean = true,
     val cpuPercent: Metric<Float> = Metric(null, MetricStatus.UNAVAILABLE, "Waiting for first CPU sample"),
+    val cpuMetricLabel: String = "SYSTEM CPU",
     val totalRamBytes: Long = 0,
     val availableRamBytes: Long = 0,
     val lowMemory: Boolean = false,

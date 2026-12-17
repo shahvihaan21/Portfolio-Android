@@ -5,6 +5,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -22,6 +25,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Dashboard
@@ -155,32 +160,36 @@ private fun Header(state: TelemetryState, onRefresh: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 14.dp)
+            .background(Ink)
+            .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    "TASKLENS",
+                    "TASKLENS  /  DEVICE HEALTH",
                     color = Accent,
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    "Device monitor",
+                    "Overview",
                     color = Color.White,
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold
                 )
             }
-            Surface(color = BadgeBg, shape = RoundedCornerShape(50)) {
+            Surface(
+                color = Color(0xFF18352F),
+                shape = RoundedCornerShape(50)
+            ) {
                 Text(
-                    "M0 · 0.1.0",
-                    color = Accent,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    style = MaterialTheme.typography.labelSmall
+                    "LIVE",
+                    color = Color(0xFF7DE0B1),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold
                 )
             }
-            Spacer(Modifier.width(4.dp))
             IconButton(onClick = onRefresh) {
                 Icon(
                     imageVector = Icons.Default.Refresh,
@@ -190,11 +199,16 @@ private fun Header(state: TelemetryState, onRefresh: () -> Unit) {
                 )
             }
         }
-        val updatedLabel = state.lastUpdatedMillis?.let { "Updated ${formatTime(it)}" } ?: "Sampling..."
+        Spacer(Modifier.size(5.dp))
         Text(
-            "${Build.MANUFACTURER} ${Build.MODEL}  •  Android ${Build.VERSION.RELEASE}  •  $updatedLabel",
+            "${Build.MANUFACTURER} ${Build.MODEL}  ·  Android ${Build.VERSION.RELEASE}",
             color = Muted,
             style = MaterialTheme.typography.bodySmall
+        )
+        Text(
+            state.lastUpdatedMillis?.let { "Last updated ${formatTime(it)}" } ?: "Collecting first readings…",
+            color = Muted.copy(alpha = 0.75f),
+            style = MaterialTheme.typography.labelSmall
         )
     }
 }
@@ -204,82 +218,124 @@ private fun Overview(state: TelemetryState) {
     val usedBytes = (state.totalRamBytes - state.availableRamBytes).coerceAtLeast(0)
     val ramPercent = if (state.totalRamBytes > 0) {
         ((usedBytes.toDouble() / state.totalRamBytes.toDouble()) * 100.0).toInt().coerceIn(0, 100)
-    } else {
-        null
-    }
+    } else null
+    val cpuValue = state.cpuPercent.value
+    val cpuText = cpuValue?.let { String.format(Locale.US, "%.1f%%", it) } ?: "—"
 
     LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 4.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                val cpuValue = when {
-                    state.cpuPercent.value != null -> String.format(Locale.US, "%.1f%%", state.cpuPercent.value)
-                    state.cpuPercent.status == MetricStatus.UNAVAILABLE -> "N/A"
-                    else -> "—"
-                }
-                MetricCard(
-                    title = "CPU",
-                    value = cpuValue,
-                    subtitle = state.cpuPercent.detail ?: "Source: /proc/stat",
-                    modifier = Modifier.weight(1f)
-                )
-                MetricCard(
-                    title = "RAM IN USE",
-                    value = if (state.totalRamBytes > 0) "${usedBytes.toGb()} GB" else "—",
-                    subtitle = if (ramPercent != null) {
-                        "$ramPercent% of ${state.totalRamBytes.toGb()} GB (${state.availableRamBytes.toGb()} GB free)"
-                    } else {
-                        "Unavailable"
-                    },
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            CpuHeroCard(
+                label = state.cpuMetricLabel,
+                value = cpuText,
+                detail = state.cpuPercent.detail ?: "Waiting for CPU sample",
+                progress = cpuValue?.div(100f)?.coerceIn(0f, 1f) ?: 0f,
+                isAvailable = cpuValue != null
+            )
+        }
+        item {
+            SectionTitle("System resources")
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                MetricCard(
+                    title = "MEMORY USED",
+                    value = if (ramPercent != null) "$ramPercent%" else "—",
+                    subtitle = if (ramPercent != null) "${usedBytes.toGb()} GB of ${state.totalRamBytes.toGb()} GB" else "Reading unavailable",
+                    modifier = Modifier.weight(1f),
+                    progress = ramPercent?.div(100f)
+                )
                 MetricCard(
                     title = "BATTERY",
-                    value = state.batteryPercent?.let { "$it%" } ?: "N/A",
+                    value = state.batteryPercent?.let { "$it%" } ?: "—",
                     subtitle = state.batteryStatusLabel,
-                    modifier = Modifier.weight(1f)
-                )
-                MetricCard(
-                    title = "THERMAL",
-                    value = state.thermalStatus,
-                    subtitle = "Android thermal status",
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f),
+                    progress = state.batteryPercent?.div(100f)
                 )
             }
         }
-        item { SectionTitle("Live monitoring") }
+        item {
+            MetricCard(
+                title = "THERMAL CONDITION",
+                value = state.thermalStatus,
+                subtitle = "Android device thermal status",
+                modifier = Modifier.fillMaxWidth(),
+                progress = null
+            )
+        }
+        item {
+            SectionTitle("Live device details")
+        }
         item {
             InfoCard {
-                InfoLine(
-                    "CPU telemetry",
-                    state.cpuPercent.value?.let { String.format(Locale.US, "%.1f%%", it) }
-                        ?: state.cpuPercent.detail
-                        ?: "Unavailable"
-                )
-                InfoLine("Total RAM", if (state.totalRamBytes > 0) "${state.totalRamBytes.toGb()} GB" else "Unavailable")
-                InfoLine("Available RAM", if (state.totalRamBytes > 0) "${state.availableRamBytes.toGb()} GB" else "Unavailable")
-                InfoLine(
-                    "Memory pressure",
-                    if (state.lowMemory) "Low-memory condition reported" else "No low-memory condition reported"
-                )
+                InfoLine("CPU metric", state.cpuMetricLabel)
+                InfoLine("CPU reading", cpuText)
+                InfoLine("Total memory", if (state.totalRamBytes > 0) "${state.totalRamBytes.toGb()} GB" else "Unavailable")
+                InfoLine("Available memory", if (state.totalRamBytes > 0) "${state.availableRamBytes.toGb()} GB" else "Unavailable")
+                InfoLine("Memory pressure", if (state.lowMemory) "Low-memory warning" else "Normal")
                 InfoLine("Visible processes", state.processes.size.toString())
                 InfoLine("Launchable apps", state.apps.size.toString())
             }
         }
         item {
             Text(
-                "Important: Android does not grant ordinary apps unrestricted access to other apps' CPU, RAM or process controls. This build reports only data the OS exposes.",
+                "CPU readings are labelled by source. If Android blocks system-wide statistics, TaskLens shows this app's own CPU usage instead—not a fabricated device-wide value.",
                 color = Muted,
                 style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(horizontal = 4.dp)
+                modifier = Modifier.padding(horizontal = 3.dp)
             )
         }
+    }
+}
+
+@Composable
+private fun CpuHeroCard(
+    label: String,
+    value: String,
+    detail: String,
+    progress: Float,
+    isAvailable: Boolean
+) {
+    val shape = RoundedCornerShape(26.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(
+                Brush.linearGradient(
+                    listOf(Color(0xFF263F70), Color(0xFF182844), Color(0xFF151D32))
+                )
+            )
+            .border(1.dp, Color(0xFF526D9D).copy(alpha = 0.45f), shape)
+            .padding(22.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, color = Color(0xFFB9CCF5), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            Text(
+                if (isAvailable) "SAMPLING" else "WAITING",
+                color = if (isAvailable) Color(0xFF8FE0BC) else Color(0xFFFFD18A),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold
+            )
+        }
+        Text(
+            value,
+            color = Color.White,
+            style = MaterialTheme.typography.displayMedium,
+            fontWeight = FontWeight.Bold
+        )
+        LinearProgressIndicator(
+            progress = progress,
+            modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(50)),
+            color = Color(0xFF9BB8FF),
+            trackColor = Color.White.copy(alpha = 0.12f)
+        )
+        Text(detail, color = Color(0xFFB6C4DF), style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -439,12 +495,31 @@ private fun DiagnosticsScreen(state: TelemetryState, onUsageAccess: () -> Unit) 
 }
 
 @Composable
-private fun MetricCard(title: String, value: String, subtitle: String, modifier: Modifier = Modifier) {
-    Surface(modifier, color = Panel, shape = RoundedCornerShape(18.dp)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, color = Muted, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-            Text(value, color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+private fun MetricCard(
+    title: String,
+    value: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    progress: Float? = null
+) {
+    val shape = RoundedCornerShape(22.dp)
+    Surface(
+        modifier = modifier.border(1.dp, Color(0xFF2B3853), shape),
+        color = Panel,
+        shape = shape
+    ) {
+        Column(Modifier.padding(17.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Text(title, color = Muted, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+            Text(value, color = Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text(subtitle, color = Muted, style = MaterialTheme.typography.labelSmall)
+            if (progress != null) {
+                LinearProgressIndicator(
+                    progress = progress.coerceIn(0f, 1f),
+                    modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(50)),
+                    color = Accent,
+                    trackColor = Color(0xFF2A3550)
+                )
+            }
         }
     }
 }

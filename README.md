@@ -5,7 +5,8 @@ TaskLens is an independently implemented Android system-observability and device
 ## Features
 
 - **Overview**:
-  - Aggregate CPU usage via `/proc/stat` delta sampling (when permitted by the device/OEM firmware, with explicit unavailable/baseline states).
+  - System-wide CPU usage via `/proc/stat` delta sampling when the device permits access.
+  - If firmware blocks system-wide CPU statistics, a clearly labelled fallback reports **TaskLens app-process CPU usage only** using Android process CPU time. It never presents app CPU as total device CPU.
   - System RAM usage (used, total, percentage, available, and low-memory pressure) via `ActivityManager.MemoryInfo`.
   - Battery level and charging status (`Charging`, `Full`, `On battery`, `Not charging`).
   - Android thermal severity status via `PowerManager.currentThermalStatus`.
@@ -49,7 +50,7 @@ You can download the verified debug APK from:
 1. Download `app-debug.apk` to your Vivo T4 (or transfer it via USB / `adb install app-debug.apk`).
 2. Tap the APK file in the **Files** app. If prompted, enable **Install unknown apps** for your browser or file manager in Android Settings.
 3. Confirm installation and open **TaskLens**.
-4. Wait a few seconds on **Overview** for `/proc/stat` to establish a baseline sample (if permitted by Funtouch OS / Android 16).
+4. Open **Overview** and allow a few seconds for CPU sampling. If Funtouch OS blocks `/proc/stat`, the CPU card switches to a clearly labelled **APP CPU** reading instead of showing a misleading device-wide figure.
 5. Optionally open **Diagnostics -> Open Usage Access settings** to grant Usage Access if you want 24-hour foreground usage totals.
 
 ## Android Limitations
@@ -59,7 +60,7 @@ TaskLens operates strictly with ordinary Android app privileges:
 - No force-stop, kill, suspend, or reprioritize controls for other applications.
 - No claim of complete process enumeration (`getRunningAppProcesses()` is restricted on modern Android).
 - No fabricated per-app CPU or other-app process RAM figures.
-- `/proc/stat` may be restricted on some OEM firmwares/Android versions; TaskLens reports it as unavailable rather than inventing a value.
+- `/proc/stat` may be restricted on some OEM firmwares/Android versions. In that case TaskLens reports this app's own process CPU usage as a separate fallback; this is not system-wide CPU usage.
 - App inventory is limited to launcher-visible activities to avoid requesting `QUERY_ALL_PACKAGES`.
 
 ## Testing Status

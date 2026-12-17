@@ -19,6 +19,21 @@ object CpuStatParser {
         return CpuCounters(total, idle)
     }
 
+    /** Calculates this app process's share of total device CPU capacity from process CPU time. */
+    fun processUsagePercent(
+        previousCpuMillis: Long,
+        currentCpuMillis: Long,
+        previousElapsedMillis: Long,
+        currentElapsedMillis: Long,
+        processorCount: Int
+    ): Float? {
+        val cpuDelta = currentCpuMillis - previousCpuMillis
+        val elapsedDelta = currentElapsedMillis - previousElapsedMillis
+        if (cpuDelta < 0L || elapsedDelta <= 0L || processorCount <= 0) return null
+        return ((cpuDelta.toDouble() / elapsedDelta.toDouble() / processorCount) * 100.0)
+            .toFloat().coerceIn(0f, 100f)
+    }
+
     fun usagePercent(previous: CpuCounters, current: CpuCounters): Float? {
         val totalDelta = current.total - previous.total
         val idleDelta = current.idle - previous.idle
