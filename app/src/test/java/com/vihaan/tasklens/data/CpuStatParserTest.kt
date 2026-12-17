@@ -43,4 +43,25 @@ class CpuStatParserTest {
         assertNull(CpuStatParser.usagePercent(CpuCounters(200, 60), CpuCounters(100, 60)))
         assertNull(CpuStatParser.usagePercent(CpuCounters(100, 60), CpuCounters(200, 50)))
     }
+    @Test
+    fun calculatesAppCpuAsShareOfTotalDeviceCapacity() {
+        val usage = CpuStatParser.processUsagePercent(
+            previousCpuMillis = 100L,
+            currentCpuMillis = 200L,
+            previousElapsedMillis = 1_000L,
+            currentElapsedMillis = 2_000L,
+            processorCount = 4
+        )
+        assertEquals(2.5f, usage!!, 0.001f)
+    }
+
+    @Test
+    fun capsAppCpuAtOneHundredPercentAndRejectsInvalidSamples() {
+        val usage = CpuStatParser.processUsagePercent(0L, 5_000L, 0L, 1_000L, 2)
+        assertEquals(100f, usage!!, 0.001f)
+        assertNull(CpuStatParser.processUsagePercent(100L, 90L, 1_000L, 2_000L, 4))
+        assertNull(CpuStatParser.processUsagePercent(100L, 200L, 1_000L, 1_000L, 4))
+        assertNull(CpuStatParser.processUsagePercent(100L, 200L, 1_000L, 2_000L, 0))
+    }
+
 }
