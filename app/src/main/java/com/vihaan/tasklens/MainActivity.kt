@@ -6,9 +6,11 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -41,6 +43,9 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -65,11 +70,14 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val Ink = Color(0xFF0B1020)
-private val Panel = Color(0xFF151D32)
-private val Accent = Color(0xFF8DA8FF)
-private val Muted = Color(0xFF9AA8C4)
-private val BadgeBg = Color(0xFF1E3150)
+private val Ink = Color(0xFF070B18)
+private val Panel = Color(0xFF101A2D)
+private val Accent = Color(0xFF42E8FF)
+private val AccentBlue = Color(0xFF7187FF)
+private val NeonGreen = Color(0xFF67F7B2)
+private val Muted = Color(0xFF91A4C2)
+private val BadgeBg = Color(0xFF12364A)
+private val BorderGlow = Color(0xFF1B7187)
 
 private enum class AppFilter(val label: String) {
     ALL("All"),
@@ -179,12 +187,12 @@ private fun Header(state: TelemetryState, onRefresh: () -> Unit) {
                 )
             }
             Surface(
-                color = Color(0xFF18352F),
+                color = Color(0xFF10382F),
                 shape = RoundedCornerShape(50)
             ) {
                 Text(
                     "LIVE",
-                    color = Color(0xFF7DE0B1),
+                    color = NeonGreen,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold
@@ -306,15 +314,15 @@ private fun CpuHeroCard(
             .clip(shape)
             .background(
                 Brush.linearGradient(
-                    listOf(Color(0xFF263F70), Color(0xFF182844), Color(0xFF151D32))
+                    listOf(Color(0xFF123A58), Color(0xFF142846), Color(0xFF101A2D))
                 )
             )
-            .border(1.dp, Color(0xFF526D9D).copy(alpha = 0.45f), shape)
+            .border(1.dp, BorderGlow.copy(alpha = 0.75f), shape)
             .padding(22.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, color = Color(0xFFB9CCF5), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+            Text(label, color = Accent, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
             Text(
                 if (isAvailable) "SAMPLING" else "WAITING",
@@ -332,7 +340,7 @@ private fun CpuHeroCard(
         LinearProgressIndicator(
             progress = progress,
             modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(50)),
-            color = Color(0xFF9BB8FF),
+            color = Accent,
             trackColor = Color.White.copy(alpha = 0.12f)
         )
         Text(detail, color = Color(0xFFB6C4DF), style = MaterialTheme.typography.bodySmall)
@@ -342,34 +350,42 @@ private fun CpuHeroCard(
 @Composable
 private fun AppsScreen(state: TelemetryState) {
     var filter by rememberSaveable { mutableStateOf(AppFilter.ALL) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val context = LocalContext.current
     val userCount = remember(state.apps) { state.apps.count { !it.systemApp } }
     val systemCount = remember(state.apps) { state.apps.count { it.systemApp } }
-    val filteredApps = remember(state.apps, filter) {
-        when (filter) {
-            AppFilter.ALL -> state.apps
-            AppFilter.USER -> state.apps.filter { !it.systemApp }
-            AppFilter.SYSTEM -> state.apps.filter { it.systemApp }
-        }
+    val filteredApps = remember(state.apps, filter, query) {
+        state.apps.filter { app ->
+            val matchesFilter = when (filter) {
+                AppFilter.ALL -> true
+                AppFilter.USER -> !app.systemApp
+                AppFilter.SYSTEM -> app.systemApp
+            }
+            matchesFilter && (app.name.contains(query, ignoreCase = true) ||
+                app.packageName.contains(query, ignoreCase = true))
+        }.sortedBy { it.name.lowercase(Locale.ROOT) }
     }
 
     Column(Modifier.fillMaxSize()) {
-        Text(
-            "Launchable applications",
-            color = Color.White,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp)
-        )
-        Text(
-            "This is the launcher-visible inventory, not every installed package.",
-            color = Muted,
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.padding(horizontal = 18.dp)
+        Text("Application library", color = Color.White,
+            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp))
+        Text("Launcher-visible apps · tap an app to open it",
+            color = Muted, style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.padding(horizontal = 18.dp))
+        OutlinedTextField(
+            value = query, onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            singleLine = true, placeholder = { Text("Search apps or package names") },
+            leadingIcon = { Icon(Icons.Default.Apps, contentDescription = null, tint = Accent) },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Accent, unfocusedBorderColor = BorderGlow,
+                focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                cursorColor = Accent
+            )
         )
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             AppFilter.entries.forEach { option ->
@@ -378,51 +394,44 @@ private fun AppsScreen(state: TelemetryState) {
                     AppFilter.USER -> userCount
                     AppFilter.SYSTEM -> systemCount
                 }
-                FilterChip(
-                    selected = filter == option,
-                    onClick = { filter = option },
+                FilterChip(selected = filter == option, onClick = { filter = option },
                     label = { Text("${option.label} ($count)") },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = BadgeBg,
-                        selectedLabelColor = Accent,
+                        selectedContainerColor = BadgeBg, selectedLabelColor = Accent,
                         labelColor = Muted
-                    )
-                )
+                    ))
             }
         }
         if (filteredApps.isEmpty()) {
-            InfoCard(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                Text(
-                    if (state.isLoading) "Loading launcher-visible applications..." else "No applications match the selected filter.",
-                    color = Muted,
-                    style = MaterialTheme.typography.bodySmall
-                )
+            InfoCard(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Text(if (state.isLoading) "Loading applications…" else "No matching applications.",
+                    color = Muted, style = MaterialTheme.typography.bodySmall)
             }
         } else {
-            LazyColumn(
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+            LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 items(filteredApps, key = { it.packageName }) { app ->
-                    Surface(color = Panel, shape = RoundedCornerShape(14.dp)) {
-                        Row(
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
+                    Surface(
+                        color = Panel, shape = RoundedCornerShape(18.dp),
+                        modifier = Modifier.border(1.dp, BorderGlow.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
+                    ) {
+                        Row(Modifier.fillMaxWidth().clickable {
+                            val launch = context.packageManager.getLaunchIntentForPackage(app.packageName)
+                            if (launch != null) context.startActivity(launch)
+                        }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp))
+                                .background(Brush.linearGradient(listOf(Accent.copy(alpha = 0.25f), AccentBlue.copy(alpha = 0.25f)))),
+                                contentAlignment = Alignment.Center) {
+                                Icon(Icons.Default.Apps, contentDescription = null, tint = Accent)
+                            }
+                            Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(app.name, color = Color.White, fontWeight = FontWeight.SemiBold)
                                 Text(app.packageName, color = Muted, style = MaterialTheme.typography.labelSmall)
                             }
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                if (app.systemApp) "SYSTEM" else "USER",
-                                color = Accent,
-                                style = MaterialTheme.typography.labelSmall
-                            )
+                            Text(if (app.systemApp) "SYSTEM" else "USER",
+                                color = if (app.systemApp) AccentBlue else NeonGreen,
+                                style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
