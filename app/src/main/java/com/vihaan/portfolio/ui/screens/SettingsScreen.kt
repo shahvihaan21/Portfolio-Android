@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.NorthEast
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -26,9 +27,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.vihaan.portfolio.BuildConfig
+import com.vihaan.portfolio.core.update.UpdateState
 import com.vihaan.portfolio.data.PortfolioConfig
 import com.vihaan.portfolio.data.UserPreferences
 import com.vihaan.portfolio.ui.components.AtmosphericBackground
@@ -40,6 +43,8 @@ import com.vihaan.portfolio.utils.IntentLauncher
 @Composable
 fun SettingsScreen(
     preferences: UserPreferences,
+    updateState: UpdateState,
+    onCheckForUpdates: () -> Unit,
     onToggleOpeningAnimation: (Boolean) -> Unit,
     onToggleShareLabel: (Boolean) -> Unit,
     onBack: () -> Unit
@@ -113,6 +118,16 @@ fun SettingsScreen(
                         InfoRow("Version", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
                         InfoRow("Package", BuildConfig.APPLICATION_ID)
                         InfoRow("Build Type", BuildConfig.BUILD_TYPE)
+                        Spacer(modifier = Modifier.height(4.dp))
+                        ActionRow(
+                            label = when (updateState) {
+                                UpdateState.Checking -> "Checking for Updates…"
+                                UpdateState.UpToDate -> "App is Up to Date"
+                                else -> "Check for Updates"
+                            },
+                            icon = Icons.Rounded.SystemUpdate,
+                            onClick = onCheckForUpdates
+                        )
                     }
                 }
 
@@ -129,21 +144,13 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "This application is a self-contained, offline-capable personal portfolio for Vihaan Shah. It does not collect analytics, require accounts, or make background network requests. QR codes are generated locally on-device and encode public HTTPS destinations.",
+                            text = "This application is a self-contained, offline-capable personal portfolio for Vihaan Shah. It does not collect analytics or require accounts. QR codes are generated locally on-device and encode public HTTPS destinations.",
                             style = PortfolioTypography.SummaryBody
                         )
                         Spacer(modifier = Modifier.height(4.dp))
-                        ExternalLinkRow(
-                            label = "Open Mobile Web Hub",
-                            onClick = {
-                                IntentLauncher.openExternalUrl(
-                                    context,
-                                    PortfolioConfig.MOBILE_HUB_URL
-                                )
-                            }
-                        )
-                        ExternalLinkRow(
-                            label = "View Source on GitHub",
+                        ActionRow(
+                            label = "SOURCE CODE",
+                            icon = Icons.Rounded.NorthEast,
                             onClick = {
                                 IntentLauncher.openExternalUrl(
                                     context,
@@ -200,7 +207,11 @@ private fun InfoRow(label: String, value: String) {
 }
 
 @Composable
-private fun ExternalLinkRow(label: String, onClick: () -> Unit) {
+private fun ActionRow(
+    label: String,
+    icon: ImageVector,
+    onClick: () -> Unit
+) {
     GlassCard(
         modifier = Modifier.fillMaxWidth(),
         cornerRadius = 12.dp,
@@ -216,7 +227,7 @@ private fun ExternalLinkRow(label: String, onClick: () -> Unit) {
         ) {
             Text(text = label, style = PortfolioTypography.CopyButton)
             Icon(
-                imageVector = Icons.Rounded.NorthEast,
+                imageVector = icon,
                 contentDescription = null,
                 tint = PortfolioColors.TextSilver,
                 modifier = Modifier.size(16.dp)

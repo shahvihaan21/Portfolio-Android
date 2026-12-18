@@ -127,17 +127,6 @@ object PortfolioConfig {
                 ctaLabel = "OPEN CARD",
                 isFeatured = false,
                 imageResId = null
-            ),
-            ProjectItem(
-                id = "vihaan_android",
-                name = "Vihaan Portfolio (Android)",
-                quote = "“Native Kotlin & Jetpack Compose personal identity application.”",
-                description = "Offline-capable native Android portfolio reproducing the mobile hub experience with local QR generation and sharing.",
-                destinationUrl = PORTFOLIO_ANDROID_REPO_URL,
-                repositoryUrl = PORTFOLIO_ANDROID_REPO_URL,
-                ctaLabel = "VIEW ON GITHUB",
-                isFeatured = false,
-                imageResId = null
             )
         ),
         contact = ContactInfo(
@@ -187,14 +176,6 @@ object PortfolioConfig {
                 iconType = LinkIconType.GITHUB
             ),
             QrEntry(
-                id = "qr_instagram",
-                displayName = "Instagram",
-                subtitle = "@v_shah2007",
-                category = QrCategory.SOCIAL_PROFILES,
-                destinationUrl = INSTAGRAM_URL,
-                iconType = LinkIconType.INSTAGRAM
-            ),
-            QrEntry(
                 id = "qr_airkeys",
                 displayName = "AirKeys",
                 subtitle = "BLE Wireless Keyboard (GitHub)",
@@ -203,16 +184,8 @@ object PortfolioConfig {
                 iconType = LinkIconType.PROJECT
             ),
             QrEntry(
-                id = "qr_android_repo",
-                displayName = "Portfolio Android Repo",
-                subtitle = "Source repository on GitHub",
-                category = QrCategory.PROJECTS_AND_APPS,
-                destinationUrl = PORTFOLIO_ANDROID_REPO_URL,
-                iconType = LinkIconType.PROJECT
-            ),
-            QrEntry(
                 id = "qr_portfolio_web",
-                displayName = "About & Certifications",
+                displayName = "Certifications",
                 subtitle = "Portfolio web page",
                 category = QrCategory.OTHER_RESOURCES,
                 destinationUrl = PORTFOLIO_WEB_URL,

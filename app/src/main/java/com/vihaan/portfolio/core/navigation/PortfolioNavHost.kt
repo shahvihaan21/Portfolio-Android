@@ -8,6 +8,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.vihaan.portfolio.core.update.UpdateState
 import com.vihaan.portfolio.data.PortfolioRepository
 import com.vihaan.portfolio.data.UserPreferences
 import com.vihaan.portfolio.ui.screens.PortfolioScreen
@@ -30,6 +31,8 @@ object PortfolioRoutes {
 fun PortfolioNavHost(
     repository: PortfolioRepository,
     preferences: UserPreferences,
+    updateState: UpdateState = UpdateState.Idle,
+    onCheckForUpdates: () -> Unit = {},
     onToggleOpeningAnimation: (Boolean) -> Unit,
     onToggleShareLabel: (Boolean) -> Unit
 ) {
@@ -83,6 +86,8 @@ fun PortfolioNavHost(
         composable(PortfolioRoutes.SETTINGS) {
             SettingsScreen(
                 preferences = preferences,
+                updateState = updateState,
+                onCheckForUpdates = onCheckForUpdates,
                 onToggleOpeningAnimation = onToggleOpeningAnimation,
                 onToggleShareLabel = onToggleShareLabel,
                 onBack = { navController.popBackStack() }

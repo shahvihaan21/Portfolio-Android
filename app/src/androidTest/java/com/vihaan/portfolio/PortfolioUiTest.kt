@@ -49,7 +49,7 @@ class PortfolioUiTest {
     }
 
     @Test
-    fun navigationBetweenPortfolioQrProjectsAndSettingsWorks() {
+    fun navigationAndPhase2RefinementsWork() {
         val repository = PortfolioRepository()
         composeRule.setContent {
             VihaanPortfolioTheme {
@@ -64,14 +64,21 @@ class PortfolioUiTest {
 
         composeRule.onNodeWithContentDescription("Open QR Centre").performClick()
         composeRule.onNodeWithText("QR Centre").assertIsDisplayed()
+        composeRule.onNodeWithText("Instagram").assertDoesNotExist()
+        composeRule.onNodeWithText("Portfolio Android Repo").assertDoesNotExist()
+        composeRule.onNodeWithText("Certifications").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Back").performClick()
 
         composeRule.onNodeWithContentDescription("Open Projects").performClick()
         composeRule.onNodeWithText("Projects & Links").assertIsDisplayed()
+        composeRule.onNodeWithText("Vihaan Portfolio (Android)").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Back").performClick()
 
         composeRule.onNodeWithContentDescription("Open Settings").performClick()
         composeRule.onNodeWithText("Settings & About").assertIsDisplayed()
+        composeRule.onNodeWithText("Open Mobile Web Hub").assertDoesNotExist()
+        composeRule.onNodeWithText("SOURCE CODE").assertIsDisplayed()
+        composeRule.onNodeWithText("Check for Updates").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Back").performClick()
 
         composeRule.onNodeWithText("Vihaan Shah").assertIsDisplayed()

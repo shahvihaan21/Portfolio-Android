@@ -16,8 +16,13 @@ app/src/main/java/com/vihaan/portfolio/
 │   │   └── PortfolioNavHost.kt        # Compose Navigation routes & transitions
 │   ├── qr/
 │   │   └── QrGenerator.kt             # Local ZXing QR encoding, card rendering & decoding
-│   └── sharing/
-│       └── QrShareManager.kt          # MediaStore gallery save & FileProvider share
+│   ├── sharing/
+│   │   └── QrShareManager.kt          # MediaStore gallery save & FileProvider share
+│   └── update/
+│       ├── AppUpdateManager.kt        # Background GitHub release check, download & install handoff
+│       ├── ChecksumVerifier.kt        # SHA-256 verification against SHA256SUMS.txt
+│       ├── ReleaseModels.kt           # Release metadata and UpdateState models
+│       └── ReleaseParser.kt           # /releases/latest JSON & versionCode parser
 ├── data/
 │   ├── models/
 │   │   └── PortfolioModels.kt         # Strongly typed domain & QR models

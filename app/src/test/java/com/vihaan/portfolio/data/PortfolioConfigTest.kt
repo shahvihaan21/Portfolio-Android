@@ -3,6 +3,7 @@ package com.vihaan.portfolio.data
 import com.vihaan.portfolio.data.models.QrCategory
 import com.vihaan.portfolio.utils.UrlValidator
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -49,6 +50,21 @@ class PortfolioConfigTest {
                 UrlValidator.isPublicHttpsUrl(entry.destinationUrl)
             )
         }
+    }
+
+    @Test
+    fun phase2UiRefinementsAreAppliedInConfig() {
+        // Instagram removed from QR Centre, kept in Social Profiles
+        assertFalse(data.qrEntries.any { it.id == "qr_instagram" || it.displayName == "Instagram" })
+        assertTrue(data.secondarySocialLinks.any { it.id == "instagram" && it.url == PortfolioConfig.INSTAGRAM_URL })
+
+        // Portfolio Android Repo removed from Projects and QR Centre
+        assertFalse(data.projects.any { it.id == "vihaan_android" || it.name.contains("Portfolio Android", ignoreCase = true) })
+        assertFalse(data.qrEntries.any { it.id == "qr_android_repo" || it.displayName == "Portfolio Android Repo" })
+
+        // Other Resources item renamed to "Certifications"
+        val certsQr = repository.getQrEntryById("qr_portfolio_web")
+        assertEquals("Certifications", certsQr?.displayName)
     }
 
     @Test

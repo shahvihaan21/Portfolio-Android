@@ -12,7 +12,8 @@ A native, offline-capable personal portfolio Android application built with Kotl
   - Save QR images to `Pictures/VihaanPortfolio` via `MediaStore` (no storage permission required on Android 10+).
   - Share QR images via `FileProvider` and Android's native Sharesheet.
 - **Projects & Certifications**: Detailed view of `AirKeys`, web hubs, `Student Buddy Coordinator` certification, resume PDF, and secondary profiles (`Instagram`).
-- **Settings & About**: Persistent preferences (DataStore) for opening animation and labelled QR exports, build metadata, and privacy summary.
+- **Settings & About**: Persistent preferences (DataStore) for opening animation and labelled QR exports, manual `Check for Updates`, build metadata, `SOURCE CODE` link, and privacy summary.
+- **Automatic In-App Updates**: Checks GitHub's latest stable release on launch, downloads the signed APK with progress, verifies its `SHA256SUMS.txt` checksum, and hands off to Android's package installer.
 
 ## Technology Stack
 
@@ -26,6 +27,7 @@ A native, offline-capable personal portfolio Android application built with Kotl
 - [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) — Measured colors, typography, radii, and spacing from the reference websites.
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md) — Package structure and data flow.
 - [QR_CATALOG.md](docs/QR_CATALOG.md) — Verified QR entries and public HTTPS destinations.
+- [RELEASING.md](docs/RELEASING.md) — Auto-update lifecycle, signing requirements, and release checklist.
 
 ## Build & Test
 
