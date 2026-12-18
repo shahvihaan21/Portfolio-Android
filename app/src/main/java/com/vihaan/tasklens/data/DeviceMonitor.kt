@@ -1,8 +1,6 @@
 package com.vihaan.tasklens.data
 
 import android.app.ActivityManager
-import android.app.AppOpsManager
-import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -12,7 +10,6 @@ import android.os.Build
 import android.os.PowerManager
 import android.os.Process
 import android.os.SystemClock
-import android.provider.Settings
 import com.vihaan.tasklens.model.AppRow
 import com.vihaan.tasklens.model.Metric
 import com.vihaan.tasklens.model.MetricStatus
@@ -149,8 +146,6 @@ class DeviceMonitor(private val context: Context) {
             .sortedBy { it.name }
 
         val apps = cachedApps ?: loadLaunchableApps()
-        val usageGranted = hasUsageAccess()
-        val usageTotal = if (usageGranted) queryUsageLast24Hours() else null
 
         val cpuMetricLabel = if (currentCpu != null) "SYSTEM CPU" else "APP CPU"
         val cpuMetric: Metric<Float> = when {
@@ -166,17 +161,6 @@ class DeviceMonitor(private val context: Context) {
             "Best-effort process list"
         }
 
-        val diagnostics = listOf(
-            "Android" to "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
-            "Manufacturer" to Build.MANUFACTURER,
-            "Device" to Build.MODEL,
-            "Build" to Build.DISPLAY,
-            "CPU source" to if (currentCpu != null) "System-wide: /proc/stat" else "Fallback: this app process CPU time",
-            "Process visibility" to processNote,
-            "Usage access" to if (usageGranted) "Granted" else "Not granted",
-            "Own process PID" to Process.myPid().toString()
-        )
-
         val state = TelemetryState(
             isLoading = false,
             cpuPercent = cpuMetric,
@@ -191,9 +175,6 @@ class DeviceMonitor(private val context: Context) {
             lastUpdatedMillis = System.currentTimeMillis(),
             processes = running,
             apps = apps,
-            usageAccessGranted = usageGranted,
-            usageLast24hMillis = usageTotal,
-            diagnostics = diagnostics
         )
         SnapshotResult(state = state, latestCpu = currentCpu ?: previousCpu, latestAppCpu = currentAppCpu)
     }
@@ -213,26 +194,6 @@ class DeviceMonitor(private val context: Context) {
         }.getOrDefault(emptyList())
     }
 
-    private fun hasUsageAccess(): Boolean {
-        val appOps = context.getSystemService(AppOpsManager::class.java) ?: return false
-        val mode = runCatching {
-            appOps.unsafeCheckOpNoThrow(
-                AppOpsManager.OPSTR_GET_USAGE_STATS,
-                context.applicationInfo.uid,
-                context.packageName
-            )
-        }.getOrDefault(AppOpsManager.MODE_DEFAULT)
-        return mode == AppOpsManager.MODE_ALLOWED
-    }
-
-    private fun queryUsageLast24Hours(): Long? = runCatching {
-        val manager = context.getSystemService(UsageStatsManager::class.java) ?: return@runCatching null
-        val end = System.currentTimeMillis()
-        manager.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, end - 24 * 60 * 60 * 1000L, end)
-            .orEmpty()
-            .sumOf { it.totalTimeInForeground }
-    }.getOrNull()
-
     private fun importanceLabel(value: Int): String = when (value) {
         ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND -> "Foreground"
         ActivityManager.RunningAppProcessInfo.IMPORTANCE_VISIBLE -> "Visible"
@@ -241,13 +202,6 @@ class DeviceMonitor(private val context: Context) {
         ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED -> "Cached"
         else -> "Other ($value)"
     }
-
-    fun openUsageAccessSettings(): Boolean = runCatching {
-        context.startActivity(
-            Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        )
-        true
-    }.getOrDefault(false)
 
     companion object {
         private const val SAMPLE_INTERVAL_MS = 1_000L

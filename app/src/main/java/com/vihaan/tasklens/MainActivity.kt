@@ -32,9 +32,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -64,7 +62,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vihaan.tasklens.data.DeviceMonitor
-import com.vihaan.tasklens.model.MetricStatus
 import com.vihaan.tasklens.model.TelemetryState
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -125,12 +122,6 @@ class MainActivity : ComponentActivity() {
                                 icon = { Icon(Icons.Default.Apps, contentDescription = "Apps") },
                                 label = { Text("Apps") }
                             )
-                            NavigationBarItem(
-                                selected = selected == 2,
-                                onClick = { selected = 2 },
-                                icon = { Icon(Icons.Default.Info, contentDescription = "Diagnostics") },
-                                label = { Text("Diagnostics") }
-                            )
                         }
                     }
                 ) { innerPadding ->
@@ -150,11 +141,7 @@ class MainActivity : ComponentActivity() {
                         }
                         when (selected) {
                             0 -> Overview(state)
-                            1 -> AppsScreen(state)
-                            else -> DiagnosticsScreen(
-                                state = state,
-                                onUsageAccess = { monitor.openUsageAccessSettings() }
-                            )
+                            else -> AppsScreen(state)
                         }
                     }
                 }
@@ -436,69 +423,6 @@ private fun AppsScreen(state: TelemetryState) {
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun DiagnosticsScreen(state: TelemetryState, onUsageAccess: () -> Unit) {
-    LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item { SectionTitle("Device diagnostics") }
-        item {
-            InfoCard {
-                InfoLine("App version", "0.1.0-m0")
-                state.diagnostics.forEach { (key, value) -> InfoLine(key, value) }
-                InfoLine("CPU reading", state.cpuPercent.status.name)
-                InfoLine("CPU note", state.cpuPercent.detail ?: "Sampling active")
-                InfoLine("Last updated", state.lastUpdatedMillis?.let(::formatTime) ?: "Pending")
-            }
-        }
-        item { SectionTitle("Process visibility") }
-        item {
-            InfoCard {
-                Text(
-                    "The process list is best-effort and may be incomplete on modern Android. Per-process memory for other apps is not exposed to ordinary apps.",
-                    color = Muted,
-                    style = MaterialTheme.typography.bodySmall
-                )
-                if (state.processes.isEmpty()) {
-                    Text(
-                        "No running app processes reported by ActivityManager.",
-                        color = Muted,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                } else {
-                    state.processes.take(30).forEach { InfoLine("${it.name} (PID ${it.pid})", it.importance) }
-                }
-            }
-        }
-        item { SectionTitle("App usage access") }
-        item {
-            InfoCard {
-                InfoLine("Permission", if (state.usageAccessGranted) "Granted" else "Not granted")
-                InfoLine(
-                    "Foreground time total, last 24h",
-                    state.usageLast24hMillis?.let { "${it / 60_000} minutes" } ?: "Unavailable"
-                )
-                Button(onClick = onUsageAccess, modifier = Modifier.fillMaxWidth()) {
-                    Text("Open Usage Access settings")
-                }
-                Text(
-                    "Grant access only if you want usage statistics. The permission is optional.",
-                    color = Muted,
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-        }
-        item {
-            Text(
-                "No root, Shizuku, accessibility service, force-stop or hidden API is used by this build.",
-                color = Muted,
-                style = MaterialTheme.typography.bodySmall
-            )
         }
     }
 }

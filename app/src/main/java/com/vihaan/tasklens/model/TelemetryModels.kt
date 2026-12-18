@@ -21,7 +21,4 @@ data class TelemetryState(
     val lastUpdatedMillis: Long? = null,
     val processes: List<ProcessRow> = emptyList(),
     val apps: List<AppRow> = emptyList(),
-    val usageAccessGranted: Boolean = false,
-    val usageLast24hMillis: Long? = null,
-    val diagnostics: List<Pair<String, String>> = emptyList()
 )
