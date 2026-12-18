@@ -1,3 +1,4 @@
 <resources>
-    <color name="tasklens_icon_bg">#070B18</color>
+    <color name="portfolio_bg">#06060A</color>
+    <color name="launcher_icon_bg">#07142E</color>
 </resources>
