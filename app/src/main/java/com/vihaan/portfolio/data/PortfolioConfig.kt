@@ -25,7 +25,6 @@ object PortfolioConfig {
 
     const val GITHUB_URL = "https://github.com/shahvihaan21"
     const val LINKEDIN_URL = "https://www.linkedin.com/in/vk-shah-6947863a5"
-    const val INSTAGRAM_URL = "https://www.instagram.com/v_shah2007/"
     const val AIRKEYS_URL = "https://github.com/shahvihaan21/AirKeys"
     const val PORTFOLIO_ANDROID_REPO_URL = "https://github.com/shahvihaan21/TaskFlow-Android"
 
@@ -65,13 +64,6 @@ object PortfolioConfig {
             )
         ),
         secondarySocialLinks = listOf(
-            SocialLink(
-                id = "instagram",
-                title = "Instagram",
-                subtitle = "Let's Chat \uD83D\uDE00",
-                url = INSTAGRAM_URL,
-                iconType = LinkIconType.INSTAGRAM
-            ),
             SocialLink(
                 id = "portfolio_web",
                 title = "Portfolio",
@@ -114,17 +106,6 @@ object PortfolioConfig {
                 destinationUrl = MOBILE_HUB_URL,
                 repositoryUrl = null,
                 ctaLabel = "OPEN WEBSITE",
-                isFeatured = false,
-                imageResId = null
-            ),
-            ProjectItem(
-                id = "virtual_card_web",
-                name = "Digital Visiting Card",
-                quote = "“Personal identity · digital card.”",
-                description = "Interactive two-sided digital visiting card with instant QR code access for LinkedIn and WhatsApp.",
-                destinationUrl = VIRTUAL_CARD_URL,
-                repositoryUrl = null,
-                ctaLabel = "OPEN CARD",
                 isFeatured = false,
                 imageResId = null
             )

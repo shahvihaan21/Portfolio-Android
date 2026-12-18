@@ -3,7 +3,6 @@ package com.vihaan.portfolio.ui.screens
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,11 +38,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,7 +48,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -68,7 +62,6 @@ import com.vihaan.portfolio.ui.components.GlassCard
 import com.vihaan.portfolio.ui.theme.PortfolioColors
 import com.vihaan.portfolio.ui.theme.PortfolioTypography
 import com.vihaan.portfolio.utils.IntentLauncher
-import kotlinx.coroutines.delay
 
 /**
  * Primary portfolio screen reproducing https://linktree-replica.vihaanlabs.workers.dev/mobile/
@@ -85,14 +78,6 @@ fun PortfolioScreen(
     val scrollState = rememberScrollState()
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-
-    var emailCopied by remember { mutableStateOf(false) }
-    LaunchedEffect(emailCopied) {
-        if (emailCopied) {
-            delay(2000)
-            emailCopied = false
-        }
-    }
 
     val featuredProject = remember(data.projects) {
         data.projects.firstOrNull { it.isFeatured } ?: data.projects.firstOrNull()
@@ -203,93 +188,6 @@ fun PortfolioScreen(
                             IntentLauncher.openExternalUrl(context, featuredProject.destinationUrl)
                         }
                     )
-                }
-
-                Spacer(modifier = Modifier.height(26.dp))
-
-                // 6. Contact Box Directly in Flow (GET IN TOUCH)
-                GlassCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    cornerRadius = 18.dp
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 22.dp)
-                    ) {
-                        Text(
-                            text = "GET IN TOUCH",
-                            style = PortfolioTypography.PanelEyebrow
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(PortfolioColors.ContactItemBg)
-                                .border(
-                                    1.dp,
-                                    PortfolioColors.ContactItemBorder,
-                                    RoundedCornerShape(14.dp)
-                                )
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clickable(
-                                        role = Role.Button,
-                                        onClickLabel = "Send email to ${data.contact.email}"
-                                    ) {
-                                        IntentLauncher.openExternalUrl(context, data.contact.mailtoUrl)
-                                    }
-                            ) {
-                                Text(
-                                    text = "EMAIL",
-                                    style = PortfolioTypography.ContactLabel
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = data.contact.email,
-                                    style = PortfolioTypography.ContactValue
-                                )
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .defaultMinSize(minWidth = 64.dp, minHeight = 40.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(PortfolioColors.CopyButtonBg)
-                                    .border(
-                                        1.dp,
-                                        PortfolioColors.CopyButtonBorder,
-                                        RoundedCornerShape(10.dp)
-                                    )
-                                    .clickable(
-                                        role = Role.Button,
-                                        onClickLabel = "Copy email address ${data.contact.email}"
-                                    ) {
-                                        if (IntentLauncher.copyToClipboard(
-                                                context,
-                                                "Email",
-                                                data.contact.email
-                                            )
-                                        ) {
-                                            emailCopied = true
-                                        }
-                                    }
-                                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = if (emailCopied) "Copied" else "Copy",
-                                    style = PortfolioTypography.CopyButton
-                                )
-                            }
-                        }
-                    }
                 }
 
                 Spacer(modifier = Modifier.height(34.dp))

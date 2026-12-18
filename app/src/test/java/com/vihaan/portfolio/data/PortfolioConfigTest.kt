@@ -54,9 +54,10 @@ class PortfolioConfigTest {
 
     @Test
     fun phase2UiRefinementsAreAppliedInConfig() {
-        // Instagram removed from QR Centre, kept in Social Profiles
-        assertFalse(data.qrEntries.any { it.id == "qr_instagram" || it.displayName == "Instagram" })
-        assertTrue(data.secondarySocialLinks.any { it.id == "instagram" && it.url == PortfolioConfig.INSTAGRAM_URL })
+        // Instagram and Digital Visiting Card are removed from Projects & Links.
+        assertFalse(data.secondarySocialLinks.any { it.id == "instagram" || it.title == "Instagram" })
+        assertFalse(data.secondarySocialLinks.any { it.id == "virtual_card" || it.title.contains("Visiting Card", ignoreCase = true) })
+        assertFalse(data.projects.any { it.id == "virtual_card_web" || it.name.contains("Visiting Card", ignoreCase = true) })
 
         // Portfolio Android Repo removed from Projects and QR Centre
         assertFalse(data.projects.any { it.id == "vihaan_android" || it.name.contains("Portfolio Android", ignoreCase = true) })
