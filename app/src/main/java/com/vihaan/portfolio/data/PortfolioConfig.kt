@@ -72,13 +72,6 @@ object PortfolioConfig {
                 iconType = LinkIconType.PORTFOLIO
             ),
             SocialLink(
-                id = "virtual_card",
-                title = "Digital Visiting Card",
-                subtitle = "Interactive two-sided card",
-                url = VIRTUAL_CARD_URL,
-                iconType = LinkIconType.VIRTUAL_CARD
-            ),
-            SocialLink(
                 id = "resume",
                 title = "Resume",
                 subtitle = "Download PDF resume",
