@@ -83,10 +83,11 @@ jobs:
             echo "::error::Expected signed APK was not produced."
             exit 1
           fi
-          apksigner verify --verbose --print-certs "$APK"
-          APP_ID="$(apkanalyzer manifest application-id "$APK")"
-          VERSION_CODE="$(apkanalyzer manifest version-code "$APK")"
-          VERSION_NAME="$(apkanalyzer manifest version-name "$APK")"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+          APK_ANALYZER="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          APP_ID="$("$APK_ANALYZER" manifest application-id "$APK")"
+          VERSION_CODE="$("$APK_ANALYZER" manifest version-code "$APK")"
+          VERSION_NAME="$("$APK_ANALYZER" manifest version-name "$APK")"
           TAG_VERSION="${GITHUB_REF_NAME#v}"
           if [ "$APP_ID" != "com.vihaan.portfolio" ]; then
             echo "::error::Unexpected application ID: $APP_ID"
@@ -100,6 +101,27 @@ jobs:
             echo "::error::Invalid APK versionCode: $VERSION_CODE"
             exit 1
           fi
+
+          LATEST_HTTP="$(curl -sS -o "$RUNNER_TEMP/latest-release.json" -w "%{http_code}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest")"
+          if [ "$LATEST_HTTP" = "200" ]; then
+            LATEST_BODY="$(jq -r '.body // ""' "$RUNNER_TEMP/latest-release.json")"
+            LATEST_VERSION_CODE="$(printf '%s\\n' "$LATEST_BODY" | sed -nE 's/^[[:space:]]*[Vv]ersion[[:space:]]*[Cc]ode[[:space:]]*:[[:space:]]*([0-9]+).*$/\\1/p' | head -n 1)"
+            if [ -z "$LATEST_VERSION_CODE" ]; then
+              echo "::error::Latest published release has no parseable Version Code; refusing to publish an unverifiable upgrade."
+              exit 1
+            fi
+            if [ "$VERSION_CODE" -le "$LATEST_VERSION_CODE" ]; then
+              echo "::error::APK versionCode $VERSION_CODE must be greater than latest published versionCode $LATEST_VERSION_CODE."
+              exit 1
+            fi
+          elif [ "$LATEST_HTTP" != "404" ]; then
+            echo "::error::Unable to inspect latest GitHub Release (HTTP $LATEST_HTTP)."
+            exit 1
+          fi
+
           echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
 
