@@ -43,7 +43,7 @@ app/build/outputs/apk/debug/app-debug.apk
 
 You can download the verified debug APK from:
 1. **GitHub Releases**: Download `app-debug.apk` from the [`TaskLens v0.1.0-m0`](https://github.com/shahvihaan21/TaskFlow-Android/releases/tag/v0.1.0-m0) release.
-2. **GitHub Actions**: Open the latest successful **Android CI** workflow run under the **Actions** tab and download the `tasklens-debug-apk` artifact.
+2. **GitHub Actions Releases**: Each successful CI build publishes `app-debug.apk` as a direct GitHub Release asset. Download the APK itself—no ZIP extraction is required.
 
 ## Installation Instructions (Vivo T4 / Android 16)
 
