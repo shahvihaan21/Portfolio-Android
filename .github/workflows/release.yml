@@ -76,6 +76,8 @@ jobs:
 
       - name: Verify APK signature, identity and version
         id: verify
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           APK="app/build/outputs/apk/release/app-release.apk"
@@ -108,7 +110,7 @@ jobs:
             "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest")"
           if [ "$LATEST_HTTP" = "200" ]; then
             LATEST_BODY="$(jq -r '.body // ""' "$RUNNER_TEMP/latest-release.json")"
-            LATEST_VERSION_CODE="$(printf '%s\\n' "$LATEST_BODY" | sed -nE 's/^[[:space:]]*[Vv]ersion[[:space:]]*[Cc]ode[[:space:]]*:[[:space:]]*([0-9]+).*$/\\1/p' | head -n 1)"
+            LATEST_VERSION_CODE="$(printf '%s\n' "$LATEST_BODY" | sed -nE 's/^[[:space:]]*[Vv]ersion[[:space:]]*[Cc]ode[[:space:]]*:[[:space:]]*([0-9]+).*$/\\1/p' | head -n 1)"
             if [ -z "$LATEST_VERSION_CODE" ]; then
               echo "::error::Latest published release has no parseable Version Code; refusing to publish an unverifiable upgrade."
               exit 1
