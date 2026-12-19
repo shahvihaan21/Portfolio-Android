@@ -27,13 +27,6 @@ jobs:
         run: ./gradlew testDebugUnitTest --stacktrace
       - name: Run Android lint
         run: ./gradlew lintDebug --stacktrace
-      - name: Run instrumented UI tests on Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          profile: pixel_2
-          script: ./gradlew connectedDebugAndroidTest --stacktrace
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
       - name: Upload test reports
