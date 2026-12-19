@@ -1,43 +1,69 @@
 # Vihaan — Personal Portfolio Android App
 
-A native, offline-capable personal portfolio Android application built with Kotlin and Jetpack Compose, consolidating Vihaan Shah's mobile Linktree hub, digital visiting card, and shareable QR identity into a single mobile experience.
+A native Android portfolio built with Kotlin and Jetpack Compose. It combines a mobile portfolio, digital visiting-card experience, projects, settings and a shareable QR centre.
 
 ## Features
 
-- **Faithful Mobile Portfolio**: Reproduces the dark violet atmospheric aesthetic, glass cards, bundled typography (`Sora`, `Inter`, `DM Sans`, `Allura`), profile header, social cards (`GitHub`, `LinkedIn`), `ABOUT` summary, featured project (`AirKeys`), email contact with one-tap copy, and signature footer.
-- **Visiting Card Opening Experience**: Native Compose `Animatable` launch transition where a digital visiting card flows upward into place and cross-fades into the interactive portfolio (respects OS reduced-motion settings and user preferences).
-- **QR Centre & Sharing**:
-  - Local ZXing QR generation for all verified destinations across 4 categories (*Main Identity*, *Social Profiles*, *Projects & Applications*, *Other Resources*).
-  - Full-screen high-contrast QR viewer (including original virtual-card LinkedIn QR toggle).
-  - Save QR images to `Pictures/VihaanPortfolio` via `MediaStore` (no storage permission required on Android 10+).
-  - Share QR images via `FileProvider` and Android's native Sharesheet.
-- **Projects & Certifications**: Detailed view of `AirKeys`, web hubs, `Student Buddy Coordinator` certification, resume PDF, and secondary profiles (`Instagram`).
-- **Settings & About**: Persistent preferences (DataStore) for opening animation and labelled QR exports, manual `Check for Updates`, build metadata, `SOURCE CODE` link, and privacy summary.
-- **Automatic In-App Updates**: Checks GitHub's latest stable release on launch, downloads the signed APK with progress, verifies its `SHA256SUMS.txt` checksum, and hands off to Android's package installer.
+- **Portfolio:** profile, links, about section and featured projects.
+- **Opening experience:** animated visiting-card transition with reduced-motion support.
+- **QR Centre:** local ZXing QR generation, full-screen viewing, gallery saving and Android Sharesheet sharing.
+- **Projects and certifications:** project details, certifications and secondary links.
+- **Settings:** persistent preferences, build information and source-code link.
+- **GitHub distribution updates:** checks GitHub releases, downloads the signed APK, verifies its SHA-256 checksum and hands installation to Android.
+- **Play distribution:** separate build variant without the external APK updater.
 
-## Technology Stack
+## Repository layout
 
-- **Language & UI**: Kotlin, Jetpack Compose, Material 3, Navigation Compose
-- **QR & Sharing**: ZXing Core (`3.5.3`), Android `MediaStore`, `FileProvider`
-- **Persistence**: Jetpack DataStore Preferences
-- **Target**: `minSdk = 29`, `targetSdk = 36`, `compileSdk = 36`, Java 17
+```text
+.
+├── .github/workflows/       # CI and signed release automation
+├── app/src/
+│   ├── main/                # Shared app code, manifest and resources
+│   ├── github/              # GitHub-only updater and install capability
+│   ├── play/                # Play-specific application entry point
+│   ├── test/                # Shared JVM unit tests
+│   ├── testGithub/          # GitHub updater unit tests
+│   └── androidTest/         # Instrumented Android UI tests
+├── assets/branding/         # Original source artwork
+├── docs/                    # Architecture, design, QR and release guides
+├── gradle/                  # Gradle wrapper files
+├── build.gradle.kts         # Root plugin versions
+└── settings.gradle.kts      # Gradle project configuration
+```
+
+The Android source-set names are intentional. Gradle combines `main` with either `github` or `play`; do not merge these folders or move flavor-specific files into `main` without checking the resulting APK contents.
+
+## Technology
+
+- Kotlin, Jetpack Compose and Material 3
+- Navigation Compose
+- Jetpack DataStore Preferences
+- ZXing Core 3.5.3
+- Android MediaStore and FileProvider
+- Java 17; compile/target SDK 36; min SDK 29
 
 ## Documentation
 
-- [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) — Measured colors, typography, radii, and spacing from the reference websites.
-- [ARCHITECTURE.md](docs/ARCHITECTURE.md) — Package structure and data flow.
-- [QR_CATALOG.md](docs/QR_CATALOG.md) — Verified QR entries and public HTTPS destinations.
-- [RELEASING.md](docs/RELEASING.md) — Auto-update lifecycle, signing requirements, and release checklist.
+- [Architecture](docs/ARCHITECTURE.md)
+- [Design system](docs/DESIGN_SYSTEM.md)
+- [QR catalogue](docs/QR_CATALOG.md)
+- [Release guide](docs/RELEASING.md)
+- [Project handover](docs/HANDOVER.md)
 
-## Build & Test
+## Build and test
+
+Run the following from the repository root:
 
 ```bash
-./gradlew testDebugUnitTest
-./gradlew lintDebug
-./gradlew assembleDebug
-./gradlew assembleRelease
+./gradlew testGithubDebugUnitTest testPlayDebugUnitTest
+./gradlew lintGithubDebug lintPlayDebug
+./gradlew assembleGithubDebug assemblePlayDebug
 ```
 
-APKs are output to:
-- Debug: `app/build/outputs/apk/debug/app-debug.apk`
-- Release (unsigned): `app/build/outputs/apk/release/app-release-unsigned.apk`
+To build the signed distribution outputs locally, configure the release signing environment variables documented in [RELEASING.md](docs/RELEASING.md), then run:
+
+```bash
+./gradlew assembleGithubRelease bundlePlayRelease
+```
+
+CI builds and verifies both debug variants. The tag-triggered release workflow builds the GitHub APK and Play App Bundle.

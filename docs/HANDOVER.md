@@ -1,76 +1,62 @@
-# Handover — Vihaan Personal Portfolio Android App
+# Project Handover — Vihaan Portfolio Android
 
-## Repository and application identity
+## Repository identity
 
-- Canonical repository: https://github.com/shahvihaan21/Portfolio-Android
+- Repository: https://github.com/shahvihaan21/Portfolio-Android
 - Default branch: `main`
 - Application ID: `com.vihaan.portfolio`
-- Current source version: `versionCode = 1`, `versionName = "1.0.0"`
-- Current user installation: debug-signed APK (confirmed by user).
-- Production release: not yet published.
+- Current source version: `versionCode = 3`, `versionName = "1.0.2"`
+- Minimum Android version: API 29
+- Compile and target SDK: 36
 
-## Implementation state
+## Distribution variants
 
-The portfolio UI and in-app updater are implemented. The updater checks the GitHub latest stable release, compares numeric versionCode, downloads the APK and checksum, verifies SHA-256, and hands the APK to Android's package installer.
+The Android module has two product flavors:
 
-The updater endpoint must remain:
+- `github`: includes the GitHub release updater, checksum verification, APK download and Android installer handoff. Its flavor manifest declares `REQUEST_INSTALL_PACKAGES`.
+- `play`: excludes the GitHub updater implementation and its install permission. This is the variant intended for a Google Play App Bundle.
+
+Shared app functionality lives in `app/src/main`. Do not move GitHub updater implementation back into the shared source set.
+
+## Build and CI
+
+The `.github/workflows/android.yml` workflow runs on pushes to `main`. It tests, lints and builds both debug variants, checks the Play APK for the sideloading permission/updater, and uploads both debug APKs as an artifact.
+
+The `.github/workflows/release.yml` workflow is tag-triggered. It:
+1. Validates the release signing secrets and decodes the permanent keystore into the temporary runner directory.
+2. Runs tests and lint for both variants.
+3. Builds a signed GitHub APK and a Play App Bundle.
+4. Verifies the GitHub APK's signature, application ID and version.
+5. Publishes the GitHub APK and SHA-256 checksum as a GitHub Release.
+6. Uploads the Play App Bundle as a workflow artifact for manual Play Console submission.
+
+The release keystore must remain private and must be backed up securely. Never commit it or its passwords.
+
+## Update system
+
+The GitHub updater checks:
 
 `https://api.github.com/repos/shahvihaan21/Portfolio-Android/releases/latest`
 
-The repository was renamed from TaskFlow-Android to Portfolio-Android. The updater's old TaskFlow-Android API endpoint was stale and has been corrected in the source.
+It reads the numeric `Version Code` from the release notes, downloads the APK and checksum, verifies SHA-256 and hands installation to Android. User approval is required.
 
-## Repository-side release infrastructure
+The Play variant does not use this external updater. Google Play is responsible for distributing its updates.
 
-- `.github/workflows/android.yml`: CI workflow for main branch tests, lint and debug APK.
-- `.github/workflows/release.yml`: tag-triggered signed release workflow. It verifies the tag is contained in main, requires signing secrets, builds and verifies the signed APK, generates SHA-256, and publishes a public stable GitHub Release using the workflow token. It does not require local GitHub CLI authentication.
-- `docs/RELEASING.md`: signing setup, GitHub Actions secret configuration, first-install transition, and future release procedure.
+## Important maintenance constraints
 
-## Remaining user action — establish permanent signing key
+- Keep `applicationId = "com.vihaan.portfolio"` unchanged.
+- Keep using the same production signing key for GitHub APK releases and the Play App Bundle.
+- Increase `versionCode` for every new release.
+- Ensure the tag version matches `versionName`.
+- Preserve the GitHub release-note line format: `Version Code: <integer>`.
+- Do not create a release tag as part of ordinary code maintenance.
+- Test both variants after source-set, manifest, resource or workflow changes.
 
-No production release signing keystore is currently available. The repository-side workflow is prepared, but it cannot publish a signed release until the owner creates or recovers the permanent keystore and configures these repository Actions secrets:
+## Physical-device checks
 
-- `RELEASE_KEYSTORE_BASE64`
-- `RELEASE_KEYSTORE_PASSWORD`
-- `RELEASE_KEY_ALIAS`
-- `RELEASE_KEY_PASSWORD`
-
-Follow `docs/RELEASING.md` exactly. If no production APK has ever been distributed, create one permanent key and keep multiple secure backups. Never commit the keystore or passwords.
-
-Do not create `v1.0.0` tag or publish a release until all four secrets are configured and verified.
-
-## Important first-install transition
-
-The user's phone currently has the debug-signed application. The first production APK will use the permanent release signing key and cannot normally update a debug-signed installation in place.
-
-For the first production installation only:
-1. Back up any important app-local data.
-2. Uninstall the debug APK.
-3. Install the signed App V1.0 APK.
-4. Approve Android's installation prompts.
-
-Future updates will install over the production app as long as the application ID and signing key remain unchanged and versionCode increases.
-
-## Verification status
-
-The previous handover reported passing unit tests, lint and debug/release build tasks in the development environment. Those historical results have not been independently rerun by this repository-side change.
-
-The newly added release workflow has not yet run because the signing secrets are not configured and no release tag has been pushed.
-
-Physical-device checks still require the owner's phone:
-- WhatsApp Sharesheet.
-- MediaStore gallery save.
-- QR scanning.
-- First production installation.
-- Subsequent in-place signed update.
-
-## Release target
-
-- Public release title: `App V1.0`
-- Tag: `v1.0.0`
-- Version name: `1.0.0`
-- Version code: `1`
-- APK: `VihaanPortfolio-v1.0.0.apk`
-- Checksum: `SHA256SUMS.txt`
-- Stable, public, non-draft, non-prerelease.
-
-The release workflow writes the actual APK versionCode into release notes in the exact format required by ReleaseParser.
+CI cannot fully replace device testing. Before publishing a significant update, check:
+- Portfolio navigation and opening animation.
+- QR generation, scan, save and share.
+- External links and email intent handling.
+- GitHub updater download, checksum and installer handoff on the GitHub build.
+- Play installation/update behaviour on the Play build.

@@ -149,7 +149,7 @@ jobs:
           set -euo pipefail
           VERSION_NAME="${{ steps.verify.outputs.version_name }}"
           APK_NAME="VihaanPortfolio-v${VERSION_NAME}.apk"
-          cp app/build/outputs/apk/release/app-release.apk "$APK_NAME"
+          cp app/build/outputs/apk/github/release/app-github-release.apk "$APK_NAME"
           sha256sum "$APK_NAME" > SHA256SUMS.txt
           echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
 
