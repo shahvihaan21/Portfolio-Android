@@ -40,7 +40,7 @@ jobs:
             echo "::error::Play variant must not request REQUEST_INSTALL_PACKAGES."
             exit 1
           fi
-          if unzip -Z1 "$APK" | grep -E '\\.dex$' | while IFS= read -r dex; do unzip -p "$APK" "$dex" | strings; done | grep -q "AppUpdateManager"; then
+          if unzip -Z1 "$APK" | grep -E '\.dex$' | while IFS= read -r dex; do unzip -p "$APK" "$dex" | strings; done | grep -q "AppUpdateManager"; then
             echo "::error::Play variant unexpectedly contains GitHub updater code."
             exit 1
           fi
