@@ -120,15 +120,15 @@ fun SettingsScreen(
                         InfoRow("Build Type", BuildConfig.BUILD_TYPE)
                         Spacer(modifier = Modifier.height(4.dp))
                         if (BuildConfig.GITHUB_DISTRIBUTION) {
-                        ActionRow(
-                            label = when (updateState) {
-                                UpdateState.Checking -> "Checking for Updates…"
-                                UpdateState.UpToDate -> "App is Up to Date"
-                                else -> "Check for Updates"
-                            },
-                            icon = Icons.Rounded.SystemUpdate,
-                            onClick = onCheckForUpdates
-                        )
+                            ActionRow(
+                                label = when (updateState) {
+                                    UpdateState.Checking -> "Checking for Updates…"
+                                    UpdateState.UpToDate -> "App is Up to Date"
+                                    else -> "Check for Updates"
+                                },
+                                icon = Icons.Rounded.SystemUpdate,
+                                onClick = onCheckForUpdates
+                            )
                         }
                     }
                 }
