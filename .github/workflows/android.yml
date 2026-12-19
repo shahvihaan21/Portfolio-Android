@@ -29,35 +29,18 @@ jobs:
         run: ./gradlew lintGithubDebug lintPlayDebug --stacktrace
       - name: Build both debug variants
         run: ./gradlew assembleGithubDebug assemblePlayDebug --stacktrace
-      - name: Verify Play variant excludes sideloading permission
+      - name: Verify Play variant excludes sideloading permission and updater
+        shell: bash
         run: |
+          set -euo pipefail
           APK="app/build/outputs/apk/play/debug/app-play-debug.apk"
-          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest permissions "$APK" > "$RUNNER_TEMP/play-permissions.txt"
+          ANALYZER="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
+          "$ANALYZER" manifest permissions "$APK" > "$RUNNER_TEMP/play-permissions.txt"
           if grep -q "android.permission.REQUEST_INSTALL_PACKAGES" "$RUNNER_TEMP/play-permissions.txt"; then
             echo "::error::Play variant must not request REQUEST_INSTALL_PACKAGES."
             exit 1
           fi
-          if unzip -Z1 "$APK" | grep -E '\\.dex
-      - name: Upload test reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: android-test-reports
-          path: |
-            app/build/reports/tests/
-            app/build/reports/androidTests/connected/
-          if-no-files-found: ignore
-          retention-days: 14
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: vihaan-portfolio-debug-apk
-          path: |
-            app/build/outputs/apk/github/debug/app-github-debug.apk
-            app/build/outputs/apk/play/debug/app-play-debug.apk
-          if-no-files-found: error
-          retention-days: 14
- | while read -r dex; do unzip -p "$APK" "$dex" | strings; done | grep -q "AppUpdateManager"; then
+          if unzip -Z1 "$APK" | grep -E '\\.dex$' | while IFS= read -r dex; do unzip -p "$APK" "$dex" | strings; done | grep -q "AppUpdateManager"; then
             echo "::error::Play variant unexpectedly contains GitHub updater code."
             exit 1
           fi
@@ -71,10 +54,10 @@ jobs:
             app/build/reports/androidTests/connected/
           if-no-files-found: ignore
           retention-days: 14
-      - name: Upload debug APK
+      - name: Upload both debug APKs
         uses: actions/upload-artifact@v4
         with:
-          name: vihaan-portfolio-debug-apk
+          name: vihaan-portfolio-debug-apks
           path: |
             app/build/outputs/apk/github/debug/app-github-debug.apk
             app/build/outputs/apk/play/debug/app-play-debug.apk
