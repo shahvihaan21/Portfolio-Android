@@ -38,6 +38,12 @@ android {
         }
     }
 
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("github") { dimension = "distribution"; buildConfigField("boolean", "GITHUB_DISTRIBUTION", "true") }
+        create("play") { dimension = "distribution"; buildConfigField("boolean", "GITHUB_DISTRIBUTION", "false") }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false

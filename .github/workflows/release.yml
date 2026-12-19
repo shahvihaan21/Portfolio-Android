@@ -72,10 +72,10 @@ jobs:
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew testDebugUnitTest lintDebug --stacktrace
+          ./gradlew testGithubDebugUnitTest testPlayDebugUnitTest lintGithubDebug lintPlayDebug --stacktrace
 
       - name: Build signed release APK
-        run: ./gradlew assembleRelease --stacktrace
+        run: ./gradlew assembleGithubRelease --stacktrace
 
       - name: Verify APK signature, identity and version
         id: verify
@@ -83,7 +83,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          APK="app/build/outputs/apk/release/app-release.apk"
+          APK="app/build/outputs/apk/github/release/app-github-release.apk"
           if [ ! -s "$APK" ]; then
             echo "::error::Expected signed APK was not produced."
             exit 1

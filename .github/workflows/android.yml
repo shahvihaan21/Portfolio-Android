@@ -23,12 +23,24 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
-      - name: Run unit tests
-        run: ./gradlew testDebugUnitTest --stacktrace
-      - name: Run Android lint
-        run: ./gradlew lintDebug --stacktrace
-      - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace
+      - name: Run unit tests for both distributions
+        run: ./gradlew testGithubDebugUnitTest testPlayDebugUnitTest --stacktrace
+      - name: Run Android lint for both distributions
+        run: ./gradlew lintGithubDebug lintPlayDebug --stacktrace
+      - name: Build both debug variants
+        run: ./gradlew assembleGithubDebug assemblePlayDebug --stacktrace
+      - name: Verify Play variant excludes sideloading permission
+        run: |
+          APK="app/build/outputs/apk/play/debug/app-play-debug.apk"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest permissions "$APK" > "$RUNNER_TEMP/play-permissions.txt"
+          if grep -q "android.permission.REQUEST_INSTALL_PACKAGES" "$RUNNER_TEMP/play-permissions.txt"; then
+            echo "::error::Play variant must not request REQUEST_INSTALL_PACKAGES."
+            exit 1
+          fi
+          if grep -q "AppUpdateManager" < <(strings "$APK"); then
+            echo "::error::Play variant unexpectedly contains GitHub updater code."
+            exit 1
+          fi
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4

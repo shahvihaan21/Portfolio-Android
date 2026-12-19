@@ -119,6 +119,7 @@ fun SettingsScreen(
                         InfoRow("Package", BuildConfig.APPLICATION_ID)
                         InfoRow("Build Type", BuildConfig.BUILD_TYPE)
                         Spacer(modifier = Modifier.height(4.dp))
+                        if (BuildConfig.GITHUB_DISTRIBUTION) {
                         ActionRow(
                             label = when (updateState) {
                                 UpdateState.Checking -> "Checking for Updates…"
@@ -128,6 +129,7 @@ fun SettingsScreen(
                             icon = Icons.Rounded.SystemUpdate,
                             onClick = onCheckForUpdates
                         )
+                        }
                     }
                 }
 
