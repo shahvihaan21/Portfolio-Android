@@ -74,8 +74,21 @@ jobs:
           chmod +x gradlew
           ./gradlew testGithubDebugUnitTest testPlayDebugUnitTest lintGithubDebug lintPlayDebug --stacktrace
 
-      - name: Build signed release APK
-        run: ./gradlew assembleGithubRelease --stacktrace
+      - name: Build signed GitHub APK and Play App Bundle
+        env:
+          RELEASE_KEYSTORE_PATH: ${{ runner.temp }}/release-signing.jks
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: ./gradlew assembleGithubRelease bundlePlayRelease --stacktrace
+
+      - name: Upload Google Play App Bundle for manual Play Console submission
+        uses: actions/upload-artifact@v4
+        with:
+          name: vihaan-portfolio-play-aab
+          path: app/build/outputs/bundle/playRelease/app-play-release.aab
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Verify APK signature, identity and version
         id: verify
@@ -113,7 +126,7 @@ jobs:
             "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest")"
           if [ "$LATEST_HTTP" = "200" ]; then
             LATEST_BODY="$(jq -r '.body // ""' "$RUNNER_TEMP/latest-release.json")"
-            LATEST_VERSION_CODE="$(printf '%s\\n' "$LATEST_BODY" | sed -nE 's/^[[:space:]]*[Vv]ersion[[:space:]]*[Cc]ode[[:space:]]*:[[:space:]]*([0-9]+).*$/\\1/p' | head -n 1)"
+            LATEST_VERSION_CODE="$(printf '%s\\n' "$LATEST_BODY" | awk -F: '/^[[:space:]]*[Vv]ersion[[:space:]]*[Cc]ode[[:space:]]*:/ { gsub(/[[:space:]]/, "", $2); print $2; exit }')"
             if [ -z "$LATEST_VERSION_CODE" ]; then
               echo "::error::Latest published release has no parseable Version Code; refusing to publish an unverifiable upgrade."
               exit 1
