@@ -40,6 +40,7 @@ import com.vihaan.portfolio.data.models.PortfolioData
 import com.vihaan.portfolio.data.models.ProjectItem
 import com.vihaan.portfolio.ui.components.AtmosphericBackground
 import com.vihaan.portfolio.ui.components.GlassCard
+import com.vihaan.portfolio.ui.components.SecondaryTopBar
 import com.vihaan.portfolio.ui.theme.PortfolioColors
 import com.vihaan.portfolio.ui.theme.PortfolioTypography
 import com.vihaan.portfolio.utils.IntentLauncher

@@ -64,6 +64,7 @@ import com.vihaan.portfolio.data.models.QrCategory
 import com.vihaan.portfolio.data.models.QrEntry
 import com.vihaan.portfolio.ui.components.AtmosphericBackground
 import com.vihaan.portfolio.ui.components.GlassCard
+import com.vihaan.portfolio.ui.components.SecondaryTopBar
 import com.vihaan.portfolio.ui.theme.DmSansFontFamily
 import com.vihaan.portfolio.ui.theme.PortfolioColors
 import com.vihaan.portfolio.ui.theme.PortfolioTypography
