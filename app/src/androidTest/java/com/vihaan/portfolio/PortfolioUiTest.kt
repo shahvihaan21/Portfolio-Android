@@ -67,7 +67,7 @@ class PortfolioUiTest {
         composeRule.onNodeWithText("QR Centre").assertIsDisplayed()
         composeRule.onNodeWithText("Instagram").assertDoesNotExist()
         composeRule.onNodeWithText("Portfolio Android Repo").assertDoesNotExist()
-        composeRule.onNodeWithText("Certifications").assertIsDisplayed()
+        composeRule.onNodeWithText("Portfolio Website").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Back").performClick()
 
         composeRule.onNodeWithContentDescription("Open Projects").performClick()
@@ -79,6 +79,7 @@ class PortfolioUiTest {
         composeRule.onNodeWithText("Settings & About").assertIsDisplayed()
         composeRule.onNodeWithText("Open Mobile Web Hub").assertDoesNotExist()
         composeRule.onNodeWithText("SOURCE CODE").assertIsDisplayed()
+        composeRule.onNodeWithText("Technical Details").assertIsDisplayed()
         composeRule.onNodeWithText("Check for Updates").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Back").performClick()
 

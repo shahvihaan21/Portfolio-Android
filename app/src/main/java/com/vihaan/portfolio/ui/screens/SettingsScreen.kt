@@ -1,5 +1,6 @@
 package com.vihaan.portfolio.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.NorthEast
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.Icon
@@ -25,6 +28,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -50,6 +57,7 @@ fun SettingsScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
+    var showTechnicalDetails by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -114,10 +122,31 @@ fun SettingsScreen(
                             .padding(18.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        InfoRow("Application", "Vihaan")
+                        InfoRow("Application", "Vihaan Portfolio")
                         InfoRow("Version", "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
-                        InfoRow("Package", BuildConfig.APPLICATION_ID)
-                        InfoRow("Build Type", BuildConfig.BUILD_TYPE)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { showTechnicalDetails = !showTechnicalDetails }
+                                .padding(vertical = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Technical Details",
+                                style = PortfolioTypography.SocialCardSubtitle,
+                                color = PortfolioColors.TextSecondary
+                            )
+                            Icon(
+                                imageVector = if (showTechnicalDetails) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                contentDescription = if (showTechnicalDetails) "Hide technical details" else "Show technical details",
+                                tint = PortfolioColors.TextMuted
+                            )
+                        }
+                        if (showTechnicalDetails) {
+                            InfoRow("Package", BuildConfig.APPLICATION_ID)
+                            InfoRow("Build Type", BuildConfig.BUILD_TYPE)
+                        }
                         Spacer(modifier = Modifier.height(4.dp))
                         if (BuildConfig.GITHUB_DISTRIBUTION) {
                             ActionRow(
@@ -146,7 +175,7 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "This application is a self-contained, offline-capable personal portfolio for Vihaan Shah. It does not collect analytics or require accounts. QR codes are generated locally on-device and encode public HTTPS destinations.",
+                            text = "This app presents Vihaan Shah’s personal portfolio. It does not require an account or collect in-app analytics. QR codes are generated on-device; opening links and checking for updates require an internet connection.",
                             style = PortfolioTypography.SummaryBody
                         )
                         Spacer(modifier = Modifier.height(4.dp))

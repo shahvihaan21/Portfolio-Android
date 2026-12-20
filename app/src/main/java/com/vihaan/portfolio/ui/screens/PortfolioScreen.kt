@@ -135,7 +135,14 @@ fun PortfolioScreen(
                     fullName = data.profile.fullName
                 )
 
-                Spacer(modifier = Modifier.height(26.dp))
+                Text(
+                    text = "BBA STUDENT · BUSINESS & TECHNOLOGY",
+                    style = PortfolioTypography.SocialCardSubtitle,
+                    color = PortfolioColors.AccentBright,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(22.dp))
 
                 // 3. Side-by-Side Rectangular Clickable Social Cards
                 Row(
@@ -232,7 +239,7 @@ private fun DiscreetUtilityButton(
     IconButton(
         onClick = onClick,
         modifier = Modifier
-            .size(40.dp)
+            .size(48.dp)
             .clip(CircleShape)
             .background(PortfolioColors.SurfaceTop)
             .border(1.dp, PortfolioColors.BorderSubtle, CircleShape)

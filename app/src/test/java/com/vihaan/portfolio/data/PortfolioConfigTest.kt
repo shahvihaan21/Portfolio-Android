@@ -65,7 +65,15 @@ class PortfolioConfigTest {
 
         // Other Resources item renamed to "Certifications"
         val certsQr = repository.getQrEntryById("qr_portfolio_web")
-        assertEquals("Certifications", certsQr?.displayName)
+        assertEquals("Portfolio Website", certsQr?.displayName)
+    }
+
+    @Test
+    fun sourceCodeLinkTargetsThisPortfolioRepository() {
+        assertEquals(
+            "https://github.com/shahvihaan21/Portfolio-Android",
+            PortfolioConfig.PORTFOLIO_ANDROID_REPO_URL
+        )
     }
 
     @Test

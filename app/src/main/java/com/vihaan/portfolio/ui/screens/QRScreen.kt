@@ -326,7 +326,7 @@ private fun QrEntryRow(
         ) {
             Box(
                 modifier = Modifier
-                    .size(58.dp)
+                    .size(52.dp)
                     .clip(RoundedCornerShape(10.dp))
                     .background(Color.White)
                     .padding(4.dp)
@@ -354,7 +354,7 @@ private fun QrEntryRow(
                 )
             }
 
-            IconButton(onClick = onSave, modifier = Modifier.size(36.dp)) {
+            IconButton(onClick = onSave, modifier = Modifier.size(40.dp)) {
                 Icon(
                     imageVector = Icons.Rounded.Download,
                     contentDescription = "Save ${entry.displayName} QR",

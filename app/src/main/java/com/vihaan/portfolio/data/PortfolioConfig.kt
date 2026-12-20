@@ -26,7 +26,7 @@ object PortfolioConfig {
     const val GITHUB_URL = "https://github.com/shahvihaan21"
     const val LINKEDIN_URL = "https://www.linkedin.com/in/vk-shah-6947863a5"
     const val AIRKEYS_URL = "https://github.com/shahvihaan21/AirKeys"
-    const val PORTFOLIO_ANDROID_REPO_URL = "https://github.com/shahvihaan21/TaskFlow-Android"
+    const val PORTFOLIO_ANDROID_REPO_URL = "https://github.com/shahvihaan21/Portfolio-Android"
 
     const val EMAIL_ADDRESS = "shahvihaan39@gmail.com"
     const val EMAIL_MAILTO = "mailto:shahvihaan39@gmail.com"
@@ -159,8 +159,8 @@ object PortfolioConfig {
             ),
             QrEntry(
                 id = "qr_portfolio_web",
-                displayName = "Certifications",
-                subtitle = "Portfolio web page",
+                displayName = "Portfolio Website",
+                subtitle = "Personal portfolio and profile",
                 category = QrCategory.OTHER_RESOURCES,
                 destinationUrl = PORTFOLIO_WEB_URL,
                 iconType = LinkIconType.PORTFOLIO
