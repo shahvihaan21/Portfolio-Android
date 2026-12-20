@@ -190,42 +190,6 @@ fun QRScreen(
 }
 
 @Composable
-fun SecondaryTopBar(
-    title: String,
-    onBack: () -> Unit
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        IconButton(
-            onClick = onBack,
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(PortfolioColors.SurfaceTop)
-                .border(1.dp, PortfolioColors.BorderSubtle, CircleShape)
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = "Back",
-                tint = PortfolioColors.TextPrimary,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-        Text(
-            text = title,
-            fontFamily = SoraFontFamily,
-            fontWeight = FontWeight.Bold,
-            fontSize = 22.sp,
-            letterSpacing = (-0.5).sp,
-            color = PortfolioColors.TextPrimary
-        )
-    }
-}
-
-@Composable
 private fun HeroQrCard(
     entry: QrEntry,
     onFullscreen: () -> Unit,
