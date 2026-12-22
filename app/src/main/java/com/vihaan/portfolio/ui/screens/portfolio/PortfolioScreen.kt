@@ -30,6 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.WorkOutline
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -133,6 +134,15 @@ fun PortfolioScreen(
                             onClick = { IntentLauncher.openExternalUrl(context, link.url) }
                         )
                     }
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+                SharePortfolioAction {
+                    IntentLauncher.shareText(
+                        context = context,
+                        subject = "Vihaan Shah · Personal Portfolio",
+                        message = "Explore Vihaan Shah’s personal portfolio: ${com.vihaan.portfolio.data.PortfolioConfig.MOBILE_HUB_URL}"
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(26.dp))
@@ -241,30 +251,60 @@ private fun PortfolioBottomNavigation(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        BottomNavigationAction(Icons.Rounded.QrCode2, "Open QR Centre", onOpenQrCentre)
-        BottomNavigationAction(Icons.Rounded.WorkOutline, "Open Projects", onOpenProjects)
-        BottomNavigationAction(Icons.Rounded.Settings, "Open Settings", onOpenSettings)
+        BottomNavigationAction(Icons.Rounded.QrCode2, "QR Centre", "Open QR Centre", onOpenQrCentre)
+        BottomNavigationAction(Icons.Rounded.WorkOutline, "Projects", "Open Projects", onOpenProjects)
+        BottomNavigationAction(Icons.Rounded.Settings, "Settings", "Open Settings", onOpenSettings)
     }
 }
 
 @Composable
 private fun BottomNavigationAction(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
     contentDescription: String,
     onClick: () -> Unit
 ) {
-    IconButton(
-        onClick = onClick,
+    val view = androidx.compose.ui.platform.LocalView.current
+    Column(
         modifier = Modifier
-            .size(52.dp)
-            .clip(CircleShape)
+            .size(width = 82.dp, height = 62.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .clickable {
+                view.performHapticFeedback(android.view.HapticFeedbackConstants.CONTEXT_CLICK)
+                onClick()
+            }
+            .semantics { this.contentDescription = contentDescription },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
         Icon(
             imageVector = icon,
-            contentDescription = contentDescription,
+            contentDescription = null,
             tint = PortfolioColors.TextSecondary,
-            modifier = Modifier.size(23.dp)
+            modifier = Modifier.size(21.dp)
         )
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(text = label, style = PortfolioTypography.SocialCardSubtitle, color = PortfolioColors.TextMuted, maxLines = 1)
+    }
+}
+
+@Composable
+private fun SharePortfolioAction(onClick: () -> Unit) {
+    GlassCard(
+        modifier = Modifier.fillMaxWidth(),
+        cornerRadius = 14.dp,
+        onClick = onClick,
+        contentDescription = "Share portfolio"
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Icon(Icons.Rounded.Share, contentDescription = null, tint = PortfolioColors.AccentBright, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(9.dp))
+            Text(text = "SHARE PORTFOLIO", style = PortfolioTypography.ProjectCta, color = PortfolioColors.AccentBright)
+        }
     }
 }
 

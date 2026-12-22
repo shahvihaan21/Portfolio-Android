@@ -40,6 +40,24 @@ object IntentLauncher {
         }
     }
 
+    fun shareText(context: Context, subject: String, message: String): Boolean {
+        return try {
+            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, subject)
+                putExtra(Intent.EXTRA_TEXT, message)
+            }
+            context.startActivity(Intent.createChooser(sendIntent, "Share portfolio"))
+            true
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(context, "No app available to share this portfolio", Toast.LENGTH_SHORT).show()
+            false
+        } catch (_: Exception) {
+            Toast.makeText(context, "Unable to share portfolio", Toast.LENGTH_SHORT).show()
+            false
+        }
+    }
+
     fun copyToClipboard(context: Context, label: String, text: String): Boolean {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
             ?: return false

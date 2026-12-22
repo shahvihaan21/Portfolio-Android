@@ -18,13 +18,14 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.Role
+import android.view.HapticFeedbackConstants
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.vihaan.portfolio.ui.theme.PortfolioColors
 
 /**
- * Translucent glass card matching the reference CSS linear gradient, 1dp subtle violet border,
- * and top inner edge reflection.
+ * Translucent teal glass card with a subtle border, pressed state and tactile feedback.
  */
 @Composable
 fun GlassCard(
@@ -35,6 +36,7 @@ fun GlassCard(
     content: @Composable BoxScope.() -> Unit
 ) {
     val shape = RoundedCornerShape(cornerRadius)
+    val view = LocalView.current
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
@@ -54,7 +56,10 @@ fun GlassCard(
             indication = ripple(color = PortfolioColors.AccentBright.copy(alpha = 0.25f)),
             role = Role.Button,
             onClickLabel = contentDescription,
-            onClick = onClick
+            onClick = {
+                view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                onClick()
+            }
         )
     } else {
         Modifier

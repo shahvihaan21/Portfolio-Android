@@ -9,6 +9,8 @@ object PortfolioColors {
     val BgGlowTopSoft = Color(0x47306F72)
     val BgGlowBottom = Color(0x9950A99A)
     val BgGlowBottomSoft = Color(0x4D176B69)
+    val BgGlowCenter = Color(0x2E168F82)
+    val BgGlowCenterSoft = Color(0x140D5A58)
 
     val TextPrimary = Color(0xFFF3FAF9)
     val TextSecondary = Color(0xFFCADBD8)

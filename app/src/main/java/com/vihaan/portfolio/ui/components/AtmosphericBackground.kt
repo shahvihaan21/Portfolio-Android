@@ -13,8 +13,7 @@ import androidx.compose.ui.graphics.Color
 import com.vihaan.portfolio.ui.theme.PortfolioColors
 
 /**
- * Renders the exact #06060A base with top and bottom violet/indigo atmospheric radial glows
- * from the mobile reference stylesheet.
+ * Renders the Midnight Teal foundation with restrained layered lighting for depth.
  */
 @Composable
 fun AtmosphericBackground(
@@ -44,6 +43,20 @@ fun AtmosphericBackground(
                 ),
                 radius = topRadius,
                 center = Offset(width * 0.5f, -height * 0.06f)
+            )
+
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        PortfolioColors.BgGlowCenter,
+                        PortfolioColors.BgGlowCenterSoft,
+                        Color.Transparent
+                    ),
+                    center = Offset(width * 0.5f, height * 0.48f),
+                    radius = maxOf(width * 0.52f, height * 0.26f)
+                ),
+                radius = maxOf(width * 0.52f, height * 0.26f),
+                center = Offset(width * 0.5f, height * 0.48f)
             )
 
             drawCircle(

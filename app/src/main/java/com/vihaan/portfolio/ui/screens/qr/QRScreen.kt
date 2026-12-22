@@ -327,7 +327,7 @@ private fun QrEntryRow(
                     modifier = Modifier.size(18.dp)
                 )
             }
-            IconButton(onClick = onShare, modifier = Modifier.size(36.dp)) {
+            IconButton(onClick = onShare, modifier = Modifier.size(48.dp)) {
                 Icon(
                     imageVector = Icons.Rounded.Share,
                     contentDescription = "Share ${entry.displayName} QR",
