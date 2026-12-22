@@ -21,7 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.NorthEast
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
@@ -182,7 +182,7 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.height(4.dp))
                         ActionRow(
                             label = "SOURCE CODE",
-                            icon = Icons.Rounded.NorthEast,
+                            icon = Icons.Rounded.Code,
                             onClick = {
                                 IntentLauncher.openExternalUrl(
                                     context,

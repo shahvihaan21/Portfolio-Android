@@ -27,9 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.NorthEast
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.WorkOutline
@@ -65,7 +63,7 @@ import com.vihaan.portfolio.utils.IntentLauncher
 
 /**
  * Primary portfolio screen reproducing https://linktree-replica.vihaanlabs.workers.dev/mobile/
- * with discreet top-right actions for QR Centre, Projects, and Settings.
+ * with a compact bottom navigation panel for QR Centre, Projects, and Settings.
  */
 @Composable
 fun PortfolioScreen(
@@ -85,48 +83,23 @@ fun PortfolioScreen(
 
     AtmosphericBackground {
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(scrollState)
-                .padding(
-                    top = statusBarTop + 12.dp,
-                    bottom = navBarBottom + 44.dp,
-                    start = 20.dp,
-                    end = 20.dp
-                ),
+            modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.TopCenter
         ) {
             Column(
                 modifier = Modifier
                     .widthIn(max = 440.dp)
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .fillMaxHeight()
+                    .verticalScroll(scrollState)
+                    .padding(
+                        top = statusBarTop + 18.dp,
+                        bottom = navBarBottom + 104.dp,
+                        start = 20.dp,
+                        end = 20.dp
+                    ),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Discreet utility controls in top-right without disturbing the mobile layout
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    DiscreetUtilityButton(
-                        icon = Icons.Rounded.QrCode2,
-                        contentDescription = "Open QR Centre",
-                        onClick = onOpenQrCentre
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    DiscreetUtilityButton(
-                        icon = Icons.Rounded.WorkOutline,
-                        contentDescription = "Open Projects",
-                        onClick = onOpenProjects
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    DiscreetUtilityButton(
-                        icon = Icons.Rounded.Settings,
-                        contentDescription = "Open Settings",
-                        onClick = onOpenSettings
-                    )
-                }
-
                 Spacer(modifier = Modifier.height(6.dp))
 
                 // 1 & 2. Circular Profile Photo & Name
@@ -226,12 +199,56 @@ fun PortfolioScreen(
                     )
                 }
             }
+
+            PortfolioBottomNavigation(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(
+                        start = 20.dp,
+                        end = 20.dp,
+                        bottom = navBarBottom + 12.dp
+                    ),
+                onOpenQrCentre = onOpenQrCentre,
+                onOpenProjects = onOpenProjects,
+                onOpenSettings = onOpenSettings
+            )
         }
     }
 }
 
 @Composable
-private fun DiscreetUtilityButton(
+private fun PortfolioBottomNavigation(
+    modifier: Modifier = Modifier,
+    onOpenQrCentre: () -> Unit,
+    onOpenProjects: () -> Unit,
+    onOpenSettings: () -> Unit
+) {
+    Row(
+        modifier = modifier
+            .widthIn(max = 440.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(32.dp))
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        PortfolioColors.SurfacePressedTop,
+                        PortfolioColors.SurfaceBottom
+                    )
+                )
+            )
+            .border(1.dp, PortfolioColors.BorderSubtle, RoundedCornerShape(32.dp))
+            .padding(horizontal = 18.dp, vertical = 5.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        BottomNavigationAction(Icons.Rounded.QrCode2, "Open QR Centre", onOpenQrCentre)
+        BottomNavigationAction(Icons.Rounded.WorkOutline, "Open Projects", onOpenProjects)
+        BottomNavigationAction(Icons.Rounded.Settings, "Open Settings", onOpenSettings)
+    }
+}
+
+@Composable
+private fun BottomNavigationAction(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     contentDescription: String,
     onClick: () -> Unit
@@ -239,16 +256,14 @@ private fun DiscreetUtilityButton(
     IconButton(
         onClick = onClick,
         modifier = Modifier
-            .size(48.dp)
+            .size(52.dp)
             .clip(CircleShape)
-            .background(PortfolioColors.SurfaceTop)
-            .border(1.dp, PortfolioColors.BorderSubtle, CircleShape)
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = PortfolioColors.TextSecondary,
-            modifier = Modifier.size(19.dp)
+            modifier = Modifier.size(23.dp)
         )
     }
 }
@@ -262,7 +277,7 @@ private fun IdentityHeader(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        // 108dp circular avatar with 6dp outer violet halo & 1dp border
+        // 108dp circular avatar with a subtle teal halo and border
         Box(
             modifier = Modifier
                 .size(120.dp)
@@ -351,15 +366,6 @@ private fun SocialCard(
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(
-                        imageVector = when (link.iconType) {
-                            LinkIconType.GITHUB -> Icons.Rounded.Code
-                            else -> Icons.AutoMirrored.Rounded.ArrowForward
-                        },
-                        contentDescription = null,
-                        tint = PortfolioColors.AccentBright,
-                        modifier = Modifier.size(16.dp)
-                    )
                     Text(
                         text = link.title,
                         style = PortfolioTypography.SocialCardTitle,
@@ -382,12 +388,6 @@ private fun SocialCard(
                     modifier = Modifier
                         .weight(1f)
                         .padding(end = 6.dp)
-                )
-                Icon(
-                    imageVector = Icons.Rounded.NorthEast,
-                    contentDescription = null,
-                    tint = PortfolioColors.TextMuted,
-                    modifier = Modifier.size(15.dp)
                 )
             }
         }
@@ -457,12 +457,6 @@ private fun FeaturedProjectSection(
                         Text(
                             text = project.ctaLabel,
                             style = PortfolioTypography.ProjectCta
-                        )
-                        Icon(
-                            imageVector = Icons.Rounded.NorthEast,
-                            contentDescription = null,
-                            tint = PortfolioColors.TextSilver,
-                            modifier = Modifier.size(14.dp)
                         )
                     }
                 }

@@ -23,7 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.NorthEast
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -151,12 +150,6 @@ fun ProjectsScreen(
                                         style = PortfolioTypography.SocialCardSubtitle
                                     )
                                 }
-                                Icon(
-                                    imageVector = Icons.Rounded.NorthEast,
-                                    contentDescription = null,
-                                    tint = PortfolioColors.TextMuted,
-                                    modifier = Modifier.size(16.dp)
-                                )
                             }
                         }
                     }
@@ -223,12 +216,6 @@ private fun ProjectDetailCard(
                     Text(
                         text = project.ctaLabel,
                         style = PortfolioTypography.ProjectCta
-                    )
-                    Icon(
-                        imageVector = Icons.Rounded.NorthEast,
-                        contentDescription = null,
-                        tint = PortfolioColors.TextSilver,
-                        modifier = Modifier.size(14.dp)
                     )
                 }
 
