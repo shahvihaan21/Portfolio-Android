@@ -44,7 +44,7 @@ class PortfolioUiTest {
         composeRule.onNodeWithText("Vihaan Shah").assertIsDisplayed()
         composeRule.onNodeWithText("GitHub").assertIsDisplayed()
         composeRule.onNodeWithText("LinkedIn").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Share portfolio").assertIsDisplayed()
+        composeRule.onNodeWithText("SHARE PORTFOLIO").assertIsDisplayed()
         composeRule.onNodeWithText("QR Centre").assertIsDisplayed()
         composeRule.onNodeWithText("Projects").assertIsDisplayed()
         composeRule.onNodeWithText("Settings").assertIsDisplayed()
