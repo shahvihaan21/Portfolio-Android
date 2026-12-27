@@ -6,39 +6,30 @@ All visual tokens, dimensions, typography, and surface styles below are measured
 
 ## 1. Color Palette
 
-### Primary Portfolio (`mobile.css`)
-| Token | Value | Usage |
-|---|---|---|
-| `BgBase` | `#06060A` | Root screen background |
-| `BgGlowTop` | `rgba(109, 40, 217, 0.54)` → `rgba(67, 56, 202, 0.28)` | Top atmospheric radial glow |
-| `BgGlowBottom` | `rgba(91, 33, 182, 0.60)` → `rgba(79, 70, 229, 0.30)` | Bottom atmospheric radial glow |
-| `TextPrimary` | `#FFFFFF` | Name, card titles, primary values |
-| `TextSecondary` | `#D4D8E8` | About summary, social subtitles, project description |
-| `TextMuted` | `#A7B0C8` | Panel eyebrows (`ABOUT`, `FEATURED PROJECT`, `GET IN TOUCH`), contact label, arrows |
-| `TextSilver` | `#C4CEDB` | Project CTA (`VIEW ON GITHUB`), footer signature (`0.84` alpha) |
-| `AccentBright` | `#C4B5FD` | Platform icons, project quote, focus ring |
-| `SurfaceTop` | `rgba(124, 58, 237, 0.14)` | Glass card gradient start |
-| `SurfaceBottom` | `rgba(14, 15, 26, 0.78)` | Glass card gradient end |
-| `BorderSubtle` | `rgba(167, 139, 250, 0.22)` | Card `1dp` border |
-| `CardReflectionTop` | `rgba(196, 181, 253, 0.18)` | Top inner edge highlight |
-| `ContactItemBg` | `rgba(124, 58, 237, 0.08)` | Email row container fill |
-| `ContactItemBorder` | `rgba(167, 139, 250, 0.18)` | Email row container border |
-| `CopyButtonBg` | `rgba(124, 58, 237, 0.22)` | Copy email button fill |
-| `CopyButtonBorder` | `rgba(196, 181, 253, 0.28)` | Copy email button border |
-| `CopyButtonText` | `#F5F3FF` | Copy button label |
-| `FooterDivider` | `rgba(255, 255, 255, 0.07)` | `1dp` top hairline on footer |
-| `FooterTagline` | `#8F97A8` | `"Learning · Building · Exploring"` |
-| `FooterCopyright` | `#6D7484` | `"© 2026 Vihaan Shah"` |
+### Current app theme — Charcoal & Deep Navy
+The app uses the palette selected on 27 December 2026. Keep the two core colors consistent across all destinations and shared components.
 
-### Opening Visiting Card (`virtual-card`)
 | Token | Value | Usage |
 |---|---|---|
-| `CardBgStart` | `rgba(25, 43, 62, 0.88)` | Visiting card glass gradient start |
-| `CardBgMid` | `rgba(10, 17, 33, 0.92)` | Visiting card glass gradient mid |
-| `CardBgEnd` | `rgba(25, 23, 52, 0.90)` | Visiting card glass gradient end |
-| `CardBorder` | `rgba(145, 220, 238, 0.27)` | Visiting card `1dp` border |
-| `CardCyan` | `#57E6F5` | Accent line start, orb glow |
-| `CardViolet` | `#9B7CFF` | Accent line end, ambient glow |
+| `BgBase` | `#0A1A2F` | Deep-navy root background |
+| `Surface / panel` | `#1F1F1F` | Charcoal glass-card and panel foundation |
+| `BgGlow*` | Muted charcoal / navy transparency | Restrained atmospheric depth; no teal, cyan, or violet cast |
+| `TextPrimary` | `#F4F5F7` | Primary text |
+| `TextSecondary` | `#D4D9E0` | Body and supporting text |
+| `TextMuted` | `#9AA5B3` | Secondary labels |
+| `AccentBright` | `#DCE5F0` | Icons, selected states, and emphasis |
+| `BorderSubtle` | `#4D8798AD` | Low-contrast panel outline |
+| `CopyButtonBg` | `#552B405A` | Action-chip fill |
+| `FooterDivider` | `#24FFFFFF` | Footer separator |
+
+### Opening Visiting Card
+| Token | Value | Usage |
+|---|---|---|
+| `CardFaceStart` | `#1F1F1F` | Charcoal card edge |
+| `CardFaceMid` | `#0A1A2F` | Deep-navy card center |
+| `CardFaceEnd` | `#1F1F1F` | Charcoal card edge |
+| `CardBorder` | Muted blue-grey | Subtle card outline |
+| `CardCyan` / `CardViolet` | Soft white / blue-grey | Neutral decorative highlights; no saturated cyan or violet |
 
 ---
 
