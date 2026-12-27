@@ -13,7 +13,7 @@ import androidx.compose.ui.graphics.Color
 import com.vihaan.portfolio.ui.theme.PortfolioColors
 
 /**
- * Renders the Midnight Teal foundation with restrained layered lighting for depth.
+ * Renders the charcoal and deep-navy foundation with restrained neutral lighting for depth.
  */
 @Composable
 fun AtmosphericBackground(
