@@ -22,7 +22,7 @@ concurrency:
 jobs:
   release:
     name: Build, verify and publish signed APK
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64, portfolio-release]
     steps:
       - name: Check out tagged source
         uses: actions/checkout@v4
