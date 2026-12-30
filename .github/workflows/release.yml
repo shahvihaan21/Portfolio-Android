@@ -4,12 +4,19 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to build (for example v1.0.6)"
+        required: true
+        default: "v1.0.6"
+        type: string
 
 permissions:
   contents: write
 
 concurrency:
-  group: android-release-${{ github.ref }}
+  group: android-release-${{ inputs.tag || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -20,12 +27,17 @@ jobs:
       - name: Check out tagged source
         uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.tag || github.ref }}
           fetch-depth: 0
+
+      - name: Resolve release tag
+        run: echo "RELEASE_TAG=${{ inputs.tag || github.ref_name }}" >> "$GITHUB_ENV"
 
       - name: Confirm tag commit is on main
         run: |
           git fetch origin main:refs/remotes/origin/main
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main; then
+          RELEASE_COMMIT="$(git rev-parse "${RELEASE_TAG}^{commit}")"
+          if ! git merge-base --is-ancestor "$RELEASE_COMMIT" refs/remotes/origin/main; then
             echo "::error::Release tag must point to a commit contained in main."
             exit 1
           fi
@@ -106,7 +118,7 @@ jobs:
           APP_ID="$("$APK_ANALYZER" manifest application-id "$APK")"
           VERSION_CODE="$("$APK_ANALYZER" manifest version-code "$APK")"
           VERSION_NAME="$("$APK_ANALYZER" manifest version-name "$APK")"
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          TAG_VERSION="${RELEASE_TAG#v}"
           if [ "$APP_ID" != "com.vihaan.portfolio" ]; then
             echo "::error::Unexpected application ID: $APP_ID"
             exit 1
@@ -158,7 +170,7 @@ jobs:
         with:
           token: ${{ github.token }}
           name: ${{ steps.verify.outputs.version_name == '1.0.0' && 'App V1.0' || format('App V{0}', steps.verify.outputs.version_name) }}
-          tag_name: ${{ github.ref_name }}
+          tag_name: ${{ inputs.tag || github.ref_name }}
           target_commitish: main
           draft: false
           prerelease: false
