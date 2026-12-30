@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -90,9 +91,7 @@ fun OpeningIdentityTransitionHost(
             modifier = Modifier
                 .fillMaxSize()
                 .background(PortfolioColors.BgBase)
-                .then(Modifier)
-                .let { it }
-                .background(Color.Black.copy(alpha = contentAlpha.value))
+                .alpha(contentAlpha.value)
         ) {
             content()
         }
