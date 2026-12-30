@@ -97,8 +97,8 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         PreferenceToggleRow(
-                            title = "Opening Card Animation",
-                            subtitle = "Animate the visiting card on app launch",
+                            title = "Opening Name Animation",
+                            subtitle = "Reveal your name when the app launches",
                             checked = preferences.openingAnimationEnabled,
                             onCheckedChange = onToggleOpeningAnimation
                         )
