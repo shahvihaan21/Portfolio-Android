@@ -16,7 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import com.vihaan.portfolio.core.animation.OpeningCardTransitionHost
+import com.vihaan.portfolio.core.animation.OpeningIdentityTransitionHost
 import com.vihaan.portfolio.core.navigation.PortfolioNavHost
 import com.vihaan.portfolio.core.update.AppUpdateManager
 import com.vihaan.portfolio.core.update.UpdateState
@@ -76,7 +76,7 @@ class MainActivity : ComponentActivity() {
             }
 
             VihaanPortfolioTheme {
-                OpeningCardTransitionHost(
+                OpeningIdentityTransitionHost(
                     animationsEnabled = preferences.openingAnimationEnabled,
                     reduceMotion = reduceMotion
                 ) {
