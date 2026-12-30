@@ -27,10 +27,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vihaan.portfolio.ui.theme.PortfolioColors
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
- * Minimal identity reveal inspired by the supplied 5-second reference clip.
- * The name is revealed in two lines on black, then transitions to the portfolio.
+ * Minimal identity reveal inspired by the supplied reference clip.
+ * The name is revealed in two lines on a black screen, then transitions to the portfolio.
  * The existing preference and system reduced-motion setting are respected.
  */
 @Composable
@@ -65,7 +66,6 @@ fun OpeningIdentityTransitionHost(
         }
         delay(1250)
 
-        // Fade the identity screen away while the portfolio comes into view.
         kotlinx.coroutines.coroutineScope {
             val fadeOverlay = launch {
                 overlayAlpha.animateTo(
@@ -90,10 +90,19 @@ fun OpeningIdentityTransitionHost(
             modifier = Modifier
                 .fillMaxSize()
                 .background(PortfolioColors.BgBase)
-                .let { it },
+                .then(Modifier)
+                .let { it }
+                .background(Color.Black.copy(alpha = contentAlpha.value))
+        ) {
+            content()
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = overlayAlpha.value)),
             contentAlignment = Alignment.Center
         ) {
-            Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.92f)))
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     text = firstName,
@@ -116,19 +125,6 @@ fun OpeningIdentityTransitionHost(
                     color = Color(0xFFD0D0D0),
                     textAlign = TextAlign.Center
                 )
-            }
-        }
-
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(PortfolioColors.BgBase)
-                .let { it }
-                .then(Modifier),
-        ) {
-            Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.92f * overlayAlpha.value)))
-            Box(modifier = Modifier.fillMaxSize().let { it }) {
-                content()
             }
         }
     }
