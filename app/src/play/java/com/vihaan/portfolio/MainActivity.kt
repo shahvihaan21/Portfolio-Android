@@ -11,7 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.vihaan.portfolio.core.animation.OpeningCardTransitionHost
+import com.vihaan.portfolio.core.animation.OpeningIdentityTransitionHost
 import com.vihaan.portfolio.core.navigation.PortfolioNavHost
 import com.vihaan.portfolio.data.PortfolioRepository
 import com.vihaan.portfolio.data.UserPreferences
@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
             val prefsFlow = remember { preferencesRepository.preferences }
             val preferences by prefsFlow.collectAsStateWithLifecycle(initialValue = UserPreferences())
             VihaanPortfolioTheme {
-                OpeningCardTransitionHost(
+                OpeningIdentityTransitionHost(
                     animationsEnabled = preferences.openingAnimationEnabled,
                     reduceMotion = reduceMotion
                 ) {
