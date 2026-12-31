@@ -177,23 +177,9 @@ jobs:
           name: ${{ steps.verify.outputs.version_name == '1.0.0' && 'App V1.0' || format('App V{0}', steps.verify.outputs.version_name) }}
           tag_name: ${{ inputs.tag || github.ref_name }}
           target_commitish: main
-          draft: false
+          draft: true
           prerelease: false
           fail_on_unmatched_files: true
-          body: |
-            Version Code: ${{ steps.verify.outputs.version_code }}
-
-            ## What's included
-            - Portfolio UI refinements and QR Centre cleanup.
-            - Updated Certifications and Settings & About sections.
-            - Updated VS launcher icon with adaptive-icon safe-area sizing.
-            - Native GitHub release update checking.
-            - Verified APK download and Android installer handoff.
-
-            ## Compatibility
-            - Application ID: com.vihaan.portfolio
-            - Version: ${{ steps.verify.outputs.version_name }}
-            - Android installation approval is required.
           files: |
             ${{ steps.assets.outputs.apk_name }}
             SHA256SUMS.txt
