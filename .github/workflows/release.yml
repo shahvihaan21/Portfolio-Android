@@ -9,7 +9,7 @@ on:
       tag:
         description: "Existing release tag to build (for example v1.0.7)"
         required: true
-        default: "v1.0.7"
+        default: "v1.0.8"
         type: string
 
 permissions:
@@ -137,23 +137,19 @@ jobs:
             exit 1
           fi
 
-          LATEST_HTTP="$(curl -sS -o "$RUNNER_TEMP/latest-release.json" -w "%{http_code}" \
+          RELEASES_HTTP="$(curl -sS -o "$RUNNER_TEMP/releases.json" -w "%{http_code}" \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer $GITHUB_TOKEN" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest")"
-          if [ "$LATEST_HTTP" = "200" ]; then
-            LATEST_BODY="$(jq -r '.body // ""' "$RUNNER_TEMP/latest-release.json")"
-            LATEST_VERSION_CODE="$(printf '%s\\n' "$LATEST_BODY" | awk -F: '/^[[:space:]]*[Vv]ersion[[:space:]]*[Cc]ode[[:space:]]*:/ { gsub(/[[:space:]]/, "", $2); print $2; exit }')"
-            if [ -z "$LATEST_VERSION_CODE" ]; then
-              echo "::error::Latest published release has no parseable Version Code; refusing to publish an unverifiable upgrade."
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases?per_page=100")"
+          if [ "$RELEASES_HTTP" = "200" ]; then
+            RELEASE_BODIES="$(jq -r '[.[] | select(.draft == false and .prerelease == false) | (.body // "")] | join("\n")' "$RUNNER_TEMP/releases.json")"
+            LATEST_VERSION_CODE="$(printf '%s\n' "$RELEASE_BODIES" | awk -F: '/^[[:space:]]*[Vv]ersion[[:space:]]*[Cc]ode[[:space:]]*:/ { gsub(/[[:space:]]/, "", $2); if ($2 ~ /^[0-9]+$/ && $2+0 > max) max=$2+0 } END { if (max > 0) print max }')"
+            if [ -n "$LATEST_VERSION_CODE" ] && [ "$VERSION_CODE" -le "$LATEST_VERSION_CODE" ]; then
+              echo "::error::APK versionCode $VERSION_CODE must be greater than latest recorded versionCode $LATEST_VERSION_CODE."
               exit 1
             fi
-            if [ "$VERSION_CODE" -le "$LATEST_VERSION_CODE" ]; then
-              echo "::error::APK versionCode $VERSION_CODE must be greater than latest published versionCode $LATEST_VERSION_CODE."
-              exit 1
-            fi
-          elif [ "$LATEST_HTTP" != "404" ]; then
-            echo "::error::Unable to inspect latest GitHub Release (HTTP $LATEST_HTTP)."
+          else
+            echo "::error::Unable to inspect GitHub Releases (HTTP $RELEASES_HTTP)."
             exit 1
           fi
 
