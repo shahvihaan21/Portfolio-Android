@@ -175,6 +175,13 @@ jobs:
           target_commitish: main
           draft: false
           prerelease: false
+          body: |
+            Version Code: ${{ steps.verify.outputs.version_code }}
+
+            ## Compatibility
+            - Application ID: com.vihaan.portfolio
+            - Version: ${{ steps.verify.outputs.version_name }}
+            - Android installation approval is required.
           fail_on_unmatched_files: true
           files: |
             ${{ steps.assets.outputs.apk_name }}
